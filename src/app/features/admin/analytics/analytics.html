@@ -1,0 +1,79 @@
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+    <h3 class="fw-bold mb-0">Platform Analytics</h3>
+    <p class="text-muted">Comprehensive breakdown of platform metrics</p>
+  </div>
+  <div class="card-body">
+    
+    <div *ngIf="isLoading" class="text-center py-5">
+      <div class="spinner-border text-info" role="status"></div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+    <div *ngIf="!isLoading && summary">
+      
+      <!-- Primary Metrics -->
+      <div class="row g-4 mb-5">
+        <div class="col-md-4">
+          <div class="p-4 bg-light rounded border text-center h-100 border-top border-4 border-primary">
+            <h5 class="text-muted mb-3">Avg Time to Hire (Days)</h5>
+            <div class="display-4 fw-bold text-dark">
+              {{ summary.avgTimeToHireDays || 'N/A' }}
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-4 bg-light rounded border text-center h-100 border-top border-4 border-info">
+            <h5 class="text-muted mb-3">Total Applications</h5>
+            <div class="display-4 fw-bold text-dark">
+              {{ summary.totalApplications }}
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-4 bg-light rounded border text-center h-100 border-top border-4 border-success">
+            <h5 class="text-muted mb-3">Total Hires</h5>
+            <div class="display-4 fw-bold text-dark">
+              {{ summary.offeredCount }}
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Application Funnel -->
+      <h5 class="fw-bold mb-3">Application Funnel Breakdown</h5>
+      <div class="table-responsive bg-light p-3 rounded border">
+        <table class="table table-borderless align-middle mb-0">
+          <tbody>
+            <tr>
+              <td class="w-50 text-muted fw-semibold">New Applications (Applied Status)</td>
+              <td class="w-50 text-end fw-bold fs-5">{{ summary.appliedCount }}</td>
+            </tr>
+            <tr class="border-top">
+              <td class="w-50 text-muted fw-semibold">Shortlisted (In Review)</td>
+              <td class="w-50 text-end fw-bold fs-5 text-primary">{{ summary.shortlistedCount }}</td>
+            </tr>
+            <tr class="border-top">
+              <td class="w-50 text-muted fw-semibold">Interviews Scheduled</td>
+              <td class="w-50 text-end fw-bold fs-5 text-warning">{{ summary.interviewScheduledCount }}</td>
+            </tr>
+            <tr class="border-top">
+              <td class="w-50 text-muted fw-semibold">Offers Extended (Hired)</td>
+              <td class="w-50 text-end fw-bold fs-5 text-success">{{ summary.offeredCount }}</td>
+            </tr>
+            <tr class="border-top">
+              <td class="w-50 text-muted fw-semibold">Rejected Candidates</td>
+              <td class="w-50 text-end fw-bold fs-5 text-danger">{{ summary.rejectedCount }}</td>
+            </tr>
+            <tr class="border-top">
+              <td class="w-50 text-muted fw-semibold">Withdrawn by Candidate</td>
+              <td class="w-50 text-end fw-bold fs-5 text-secondary">{{ summary.withdrawnCount }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>

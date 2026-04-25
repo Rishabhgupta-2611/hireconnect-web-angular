@@ -1,0 +1,24 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" routerLink="/">HireConnect</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/jobs">Jobs</a>
+        </li>
+      </ul>
+      <div class="d-flex align-items-center">
+        @if (!auth.isLoggedIn()) {
+          <a class="btn btn-outline-light me-2" routerLink="/login">Login</a>
+          <a class="btn btn-primary" routerLink="/register">Register</a>
+        } @else {
+          <span class="text-light me-3">Role: {{ auth.getCurrentUserRole() }}</span>
+          <button class="btn btn-danger" (click)="logout()">Logout</button>
+        }
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,110 @@
+<div class="mb-4 d-flex justify-content-between align-items-center">
+  <div>
+    <h2 class="fw-bold">Platform Overview</h2>
+    <p class="text-muted">High-level metrics for HireConnect</p>
+  </div>
+</div>
+
+<div *ngIf="isLoading" class="text-center py-5">
+  <div class="spinner-border text-info" role="status"></div>
+</div>
+
+<div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+<div *ngIf="!isLoading && summary" class="row g-4 mb-5">
+  <div class="col-md-3">
+    <div class="card shadow-sm border-0 border-start border-4 border-primary h-100 bg-white">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="text-muted fw-semibold">Total Jobs</div>
+          <i class="bi bi-briefcase fs-3 text-primary" style="opacity: 0.3;"></i>
+        </div>
+        <h2 class="display-5 fw-bold text-dark mb-0">{{ summary.totalJobs }}</h2>
+        <div class="small text-success mt-2"><i class="bi bi-arrow-up-short"></i> {{ summary.openJobs }} currently active</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="card shadow-sm border-0 border-start border-4 border-info h-100 bg-white">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="text-muted fw-semibold">Total Applications</div>
+          <i class="bi bi-file-earmark-text fs-3 text-info" style="opacity: 0.3;"></i>
+        </div>
+        <h2 class="display-5 fw-bold text-dark mb-0">{{ summary.totalApplications }}</h2>
+        <div class="small text-muted mt-2">{{ summary.shortlistedCount }} shortlisted across platform</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="card shadow-sm border-0 border-start border-4 border-warning h-100 bg-white">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="text-muted fw-semibold">Interviews Scheduled</div>
+          <i class="bi bi-calendar-event fs-3 text-warning" style="opacity: 0.3;"></i>
+        </div>
+        <h2 class="display-5 fw-bold text-dark mb-0">{{ summary.interviewScheduledCount }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm border-0 border-start border-4 border-success h-100 bg-white">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="text-muted fw-semibold">Platform Hires</div>
+          <i class="bi bi-trophy fs-3 text-success" style="opacity: 0.3;"></i>
+        </div>
+        <h2 class="display-5 fw-bold text-dark mb-0">{{ summary.offeredCount }}</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!isLoading" class="row g-4">
+  <div class="col-md-4">
+    <a routerLink="/admin/users" class="text-decoration-none">
+      <div class="card shadow-sm border-0 h-100 bg-light admin-shortcut-card">
+        <div class="card-body p-4 text-center">
+          <i class="bi bi-people fs-1 text-dark mb-3"></i>
+          <h5 class="fw-bold text-dark">User Management</h5>
+          <p class="text-muted small mb-0">Suspend or activate accounts</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a routerLink="/admin/subscriptions" class="text-decoration-none">
+      <div class="card shadow-sm border-0 h-100 bg-light admin-shortcut-card">
+        <div class="card-body p-4 text-center">
+          <i class="bi bi-credit-card fs-1 text-dark mb-3"></i>
+          <h5 class="fw-bold text-dark">Subscriptions</h5>
+          <p class="text-muted small mb-0">Monitor active company plans</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a routerLink="/admin/analytics" class="text-decoration-none">
+      <div class="card shadow-sm border-0 h-100 bg-light admin-shortcut-card">
+        <div class="card-body p-4 text-center">
+          <i class="bi bi-graph-up fs-1 text-dark mb-3"></i>
+          <h5 class="fw-bold text-dark">Deep Analytics</h5>
+          <p class="text-muted small mb-0">View comprehensive hiring reports</p>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<style>
+.admin-shortcut-card {
+  transition: transform 0.2s;
+}
+.admin-shortcut-card:hover {
+  transform: translateY(-5px);
+  background-color: #e9ecef !important;
+}
+</style>

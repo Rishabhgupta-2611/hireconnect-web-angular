@@ -1,0 +1,35 @@
+<div class="d-flex flex-column h-100 p-3 bg-light shadow-sm min-vh-100">
+  <div class="mb-4 d-flex align-items-center px-2">
+    <i class="bi bi-person-circle fs-3 text-primary me-2"></i>
+    <span class="fs-5 fw-bold text-dark">Candidate Panel</span>
+  </div>
+
+  <ul class="nav nav-pills flex-column mb-auto">
+    <li class="nav-item">
+      <a routerLink="/candidate/dashboard" routerLinkActive="active" class="nav-link text-dark fw-medium d-flex align-items-center py-3 mb-1 rounded">
+        <i class="bi bi-grid-1x2 me-3 fs-5 text-secondary"></i> Dashboard
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/candidate/profile" routerLinkActive="active" class="nav-link text-dark fw-medium d-flex align-items-center py-3 mb-1 rounded">
+        <i class="bi bi-person-lines-fill me-3 fs-5 text-secondary"></i> My Profile
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/candidate/applications" routerLinkActive="active" class="nav-link text-dark fw-medium d-flex align-items-center py-3 mb-1 rounded">
+        <i class="bi bi-file-earmark-text me-3 fs-5 text-secondary"></i> Applications
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/candidate/interviews" routerLinkActive="active" class="nav-link text-dark fw-medium d-flex align-items-center py-3 mb-1 rounded">
+        <i class="bi bi-calendar-event me-3 fs-5 text-secondary"></i> Interviews
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/candidate/notifications" routerLinkActive="active" class="nav-link text-dark fw-medium d-flex align-items-center justify-content-between py-3 mb-1 rounded">
+        <div><i class="bi bi-bell me-3 fs-5 text-secondary"></i> Notifications</div>
+        <span *ngIf="unreadCount > 0" class="badge bg-danger rounded-pill">{{ unreadCount }}</span>
+      </a>
+    </li>
+  </ul>
+</div>

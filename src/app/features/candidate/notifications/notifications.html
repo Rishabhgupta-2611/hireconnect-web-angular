@@ -1,0 +1,37 @@
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-white border-bottom-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+    <div>
+      <h3 class="fw-bold mb-0">Notifications</h3>
+      <p class="text-muted">Stay updated on your applications and interviews</p>
+    </div>
+    <button class="btn btn-sm btn-outline-primary" (click)="loadNotifications()">Refresh</button>
+  </div>
+  <div class="card-body">
+    
+    <div *ngIf="isLoading" class="text-center py-4">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+    <div *ngIf="!isLoading && notifications.length === 0" class="text-center py-5">
+      <h5 class="text-muted">You have no notifications.</h5>
+    </div>
+
+    <div *ngIf="!isLoading && notifications.length > 0" class="list-group list-group-flush">
+      <div *ngFor="let notif of notifications" class="list-group-item py-3 px-0 border-bottom" [ngClass]="{'bg-light': !isRead(notif.readAt)}">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="ms-2 me-auto">
+            <div class="fw-medium mb-1" [ngClass]="{'text-dark': !isRead(notif.readAt), 'text-muted': isRead(notif.readAt)}">
+              <span class="me-2">{{ notif.title }}</span>
+              <span *ngIf="!isRead(notif.readAt)" class="badge bg-danger ms-2" style="font-size: 0.6rem;">NEW</span>
+            </div>
+            <div class="mb-1 text-muted">{{ notif.message }}</div>
+            <div class="small text-muted">{{ notif.createdAt | date:'medium' }}</div>
+          </div>
+          <button *ngIf="!isRead(notif.readAt)" class="btn btn-sm btn-link text-decoration-none" (click)="markAsRead(notif.notificationId)">Mark as read</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

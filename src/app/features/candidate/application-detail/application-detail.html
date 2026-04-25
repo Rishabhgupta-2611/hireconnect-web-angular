@@ -1,0 +1,51 @@
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-white border-bottom-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+    <div>
+      <h3 class="fw-bold mb-0">Application Details</h3>
+      <p class="text-muted">ID: {{ application?.applicationId }}</p>
+    </div>
+    <a routerLink="/candidate/applications" class="btn btn-outline-secondary btn-sm">Back</a>
+  </div>
+  <div class="card-body">
+    
+    <div *ngIf="isLoading" class="text-center py-4">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+    <div *ngIf="!isLoading && application">
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <h5 class="text-muted mb-1">Job Title</h5>
+          <p class="fs-5 fw-medium"><a [routerLink]="['/jobs', application.jobId]">Job #{{ application.jobId }}</a></p>
+        </div>
+        <div class="col-md-6">
+          <h5 class="text-muted mb-1">Current Status</h5>
+          <p><span class="badge fs-6 {{ getStatusClass(application.status) }}">{{ application.status }}</span></p>
+        </div>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <h5 class="text-muted mb-1">Applied On</h5>
+          <p class="fw-medium">{{ application.appliedAt | date:'medium' }}</p>
+        </div>
+        <div class="col-md-6">
+          <h5 class="text-muted mb-1">Resume</h5>
+          <p>
+            <a *ngIf="application.resumeUrl" [href]="application.resumeUrl" target="_blank" class="btn btn-sm btn-outline-primary">View Submitted Resume</a>
+            <span *ngIf="!application.resumeUrl" class="text-muted fst-italic">No resume attached</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-top" *ngIf="application.status !== ApplicationStatus.OFFERED && application.status !== ApplicationStatus.REJECTED && application.status !== ApplicationStatus.WITHDRAWN">
+        <button class="btn btn-danger" (click)="withdraw()" [disabled]="isWithdrawing">
+          {{ isWithdrawing ? 'Withdrawing...' : 'Withdraw Application' }}
+        </button>
+        <div class="form-text mt-2 text-muted">Withdrawing an application cannot be undone.</div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+<div class="d-flex flex-column h-100 p-3 bg-dark shadow-sm min-vh-100 text-white">
+  <div class="mb-4 d-flex align-items-center px-2">
+    <i class="bi bi-shield-lock fs-3 text-info me-2"></i>
+    <span class="fs-5 fw-bold">Admin Portal</span>
+  </div>
+
+  <ul class="nav nav-pills flex-column mb-auto">
+    <li class="nav-item">
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
+        <i class="bi bi-speedometer2 me-3 fs-5"></i> Dashboard
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/admin/users" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
+        <i class="bi bi-people me-3 fs-5"></i> Manage Users
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/admin/jobs" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
+        <i class="bi bi-briefcase me-3 fs-5"></i> Manage Jobs
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/admin/analytics" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
+        <i class="bi bi-graph-up me-3 fs-5"></i> Analytics
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/admin/subscriptions" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
+        <i class="bi bi-credit-card me-3 fs-5"></i> Subscriptions
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/admin/invoices" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
+        <i class="bi bi-receipt me-3 fs-5"></i> Invoices
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/admin/notifications" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center justify-content-between py-3 mb-1 rounded">
+        <div><i class="bi bi-bell me-3 fs-5"></i> Notifications</div>
+        <span *ngIf="unreadCount > 0" class="badge bg-danger rounded-pill">{{ unreadCount }}</span>
+      </a>
+    </li>
+  </ul>
+</div>
