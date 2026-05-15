@@ -1,18 +1,29 @@
 export interface RecruiterProfileResponse {
-  profileId?: string;
-  userId?: string;
-  role?: string;
+  profileId: string;
+  userId: string;
+  role: string;
   fullName: string;
   email: string;
   mobile: string;
-  companyName?: string;
-  companySize?: string;
-  industry?: string;
-  website?: string;
-  officeLocation?: string;
-  active?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
+  companyName: string;
+  companySize: string;
+  industry: string;
+  website: string;
+  officeLocation: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RecruiterProfileRequest {
+  fullName: string;
+  email: string;
+  mobile: string;
+  companyName: string;
+  companySize: string;
+  industry: string;
+  website: string;
+  officeLocation: string;
 }
 
 export interface AnalyticsSummary {

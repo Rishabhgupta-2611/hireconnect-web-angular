@@ -15,6 +15,36 @@ export enum JobType {
   APPRENTICESHIP = 'APPRENTICESHIP'
 }
 
+export interface JobSearchRequest {
+  title?: string;
+  category?: string;
+  location?: string;
+  type?: JobType;
+  skill?: string;
+  salaryMin?: number;
+  salaryMax?: number;
+  experienceRequired?: number;
+  status?: JobStatus;
+  postedBy?: string;
+  page?: number;
+  size?: number;
+  sortBy?: string;
+  sortDirection?: string;
+}
+
+export interface JobRequest {
+  title: string;
+  category: string;
+  type: JobType;
+  location: string;
+  salaryMin: number;
+  salaryMax: number;
+  skills: string[];
+  experienceRequired: number;
+  description: string;
+  company?: string;
+}
+
 export interface JobResponse {
   jobId: number;
   title: string;
@@ -29,6 +59,16 @@ export interface JobResponse {
   status: JobStatus;
   postedAt: string;
   description: string;
-  company: string;
-  viewCount: number;
+  company?: string;
+  viewCount?: number;
+}
+
+export interface PagedJobResponse {
+  content: JobResponse[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  first: boolean;
+  last: boolean;
 }

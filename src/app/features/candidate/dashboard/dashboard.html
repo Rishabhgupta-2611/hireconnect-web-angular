@@ -1,57 +1,139 @@
-<div class="mb-4">
-  <h2 class="fw-bold">Welcome back, Candidate!</h2>
-  <p class="text-muted">Here's a quick overview of your job hunting progress.</p>
+<!-- Candidate Dashboard -->
+
+<!-- Page Header -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-hand-wave me-2 text-warning"></i>Welcome back, Candidate!
+    </h1>
+    <p class="page-subtitle">Here's a quick overview of your job hunting progress.</p>
+  </div>
+  <a routerLink="/jobs" class="btn btn-primary">
+    <i class="bi bi-search"></i> Browse Jobs
+  </a>
 </div>
 
-<div *ngIf="isLoading" class="text-center py-5">
-  <div class="spinner-border text-primary" role="status"></div>
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+  <span class="loading-text">Loading your dashboard...</span>
 </div>
 
-<div *ngIf="!isLoading" class="row g-4 mb-5">
-  <div class="col-md-4">
-    <div class="card shadow-sm border-0 h-100 bg-primary text-white">
-      <div class="card-body p-4 d-flex flex-column">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="mb-0">Applications</h5>
-          <i class="bi bi-file-earmark-text fs-2 text-white-50"></i>
-        </div>
-        <h1 class="display-4 fw-bold mb-0 mt-auto">{{ totalApplications }}</h1>
-        <a routerLink="/candidate/applications" class="text-white text-decoration-none mt-3 stretched-link">View all applications <i class="bi bi-arrow-right"></i></a>
+<!-- Stat Cards -->
+<div *ngIf="!isLoading" class="row g-4 mb-4">
+
+  <!-- Applications -->
+  <div class="col-sm-6 col-lg-4">
+    <div class="card stat-card position-relative overflow-hidden" style="background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;">
+      <div class="stat-card-body">
+        <div class="stat-label">Total Applications</div>
+        <div class="stat-value">{{ totalApplications }}</div>
+        <a routerLink="/candidate/applications" class="stat-meta text-white text-decoration-none">
+          View all <i class="bi bi-arrow-right"></i>
+        </a>
       </div>
+      <i class="bi bi-file-earmark-text stat-icon"></i>
     </div>
   </div>
-  
-  <div class="col-md-4">
-    <div class="card shadow-sm border-0 h-100 bg-success text-white">
-      <div class="card-body p-4 d-flex flex-column">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="mb-0">Upcoming Interviews</h5>
-          <i class="bi bi-calendar-event fs-2 text-white-50"></i>
-        </div>
-        <h1 class="display-4 fw-bold mb-0 mt-auto">{{ upcomingInterviews }}</h1>
-        <a routerLink="/candidate/interviews" class="text-white text-decoration-none mt-3 stretched-link">Manage interviews <i class="bi bi-arrow-right"></i></a>
+
+  <!-- Upcoming Interviews -->
+  <div class="col-sm-6 col-lg-4">
+    <div class="card stat-card position-relative overflow-hidden" style="background:linear-gradient(135deg,#10b981,#34d399);color:#fff;">
+      <div class="stat-card-body">
+        <div class="stat-label">Upcoming Interviews</div>
+        <div class="stat-value">{{ upcomingInterviews }}</div>
+        <a routerLink="/candidate/interviews" class="stat-meta text-white text-decoration-none">
+          Manage interviews <i class="bi bi-arrow-right"></i>
+        </a>
       </div>
+      <i class="bi bi-calendar-event stat-icon"></i>
     </div>
   </div>
-  
-  <div class="col-md-4">
-    <div class="card shadow-sm border-0 h-100 bg-warning text-dark">
-      <div class="card-body p-4 d-flex flex-column">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="mb-0">Unread Notifications</h5>
-          <i class="bi bi-bell fs-2 text-dark-50" style="opacity: 0.5;"></i>
-        </div>
-        <h1 class="display-4 fw-bold mb-0 mt-auto">{{ unreadNotifications }}</h1>
-        <a routerLink="/candidate/notifications" class="text-dark text-decoration-none mt-3 stretched-link">Check notifications <i class="bi bi-arrow-right"></i></a>
+
+  <!-- Unread Notifications -->
+  <div class="col-sm-6 col-lg-4">
+    <div class="card stat-card position-relative overflow-hidden" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#fff;">
+      <div class="stat-card-body">
+        <div class="stat-label">Unread Notifications</div>
+        <div class="stat-value">{{ unreadNotifications }}</div>
+        <a routerLink="/candidate/notifications" class="stat-meta text-white text-decoration-none">
+          Check notifications <i class="bi bi-arrow-right"></i>
+        </a>
       </div>
+      <i class="bi bi-bell stat-icon"></i>
     </div>
   </div>
 </div>
 
-<div *ngIf="!isLoading" class="card shadow-sm border-0">
-  <div class="card-body p-4 text-center py-5">
-    <h3 class="fw-bold mb-3">Looking for your next opportunity?</h3>
-    <p class="text-muted mb-4">Browse thousands of open positions and apply directly.</p>
-    <a routerLink="/jobs" class="btn btn-primary btn-lg px-5 shadow-sm">Explore Jobs</a>
+<!-- Quick Actions -->
+<div *ngIf="!isLoading" class="row g-4 mb-4">
+  <div class="col-12">
+    <h5 class="fw-700 mb-3" style="color:#1e293b;">
+      <i class="bi bi-lightning-charge-fill text-warning me-2"></i>Quick Actions
+    </h5>
+  </div>
+
+  <div class="col-sm-6 col-lg-3">
+    <a routerLink="/jobs" class="text-decoration-none">
+      <div class="card shortcut-card h-100">
+        <div class="card-body py-4">
+          <i class="bi bi-search shortcut-icon text-primary"></i>
+          <h6 class="fw-700 mb-1">Browse Jobs</h6>
+          <p class="text-sm text-muted mb-0">Find new opportunities</p>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-lg-3">
+    <a routerLink="/candidate/applications" class="text-decoration-none">
+      <div class="card shortcut-card h-100">
+        <div class="card-body py-4">
+          <i class="bi bi-file-earmark-text-fill shortcut-icon text-indigo"></i>
+          <h6 class="fw-700 mb-1">My Applications</h6>
+          <p class="text-sm text-muted mb-0">Track your submissions</p>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-lg-3">
+    <a routerLink="/candidate/interviews" class="text-decoration-none">
+      <div class="card shortcut-card h-100">
+        <div class="card-body py-4">
+          <i class="bi bi-calendar-check-fill shortcut-icon text-success"></i>
+          <h6 class="fw-700 mb-1">Interviews</h6>
+          <p class="text-sm text-muted mb-0">View upcoming interviews</p>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-lg-3">
+    <a routerLink="/candidate/profile" class="text-decoration-none">
+      <div class="card shortcut-card h-100">
+        <div class="card-body py-4">
+          <i class="bi bi-person-lines-fill shortcut-icon text-info"></i>
+          <h6 class="fw-700 mb-1">My Profile</h6>
+          <p class="text-sm text-muted mb-0">Update your resume & skills</p>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- CTA Banner -->
+<div *ngIf="!isLoading" class="card border-0"
+     style="background:linear-gradient(135deg,#ede9fe,#dbeafe);border-radius:1rem!important;">
+  <div class="card-body px-4 py-4 d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+    <div>
+      <h4 class="fw-800 mb-1" style="color:#3730a3;">Looking for your next opportunity?</h4>
+      <p class="mb-0 text-muted">Browse thousands of open positions and apply directly.</p>
+    </div>
+    <a routerLink="/jobs" class="btn btn-primary btn-lg flex-shrink-0">
+      <i class="bi bi-rocket-takeoff me-2"></i> Explore Jobs
+    </a>
   </div>
 </div>

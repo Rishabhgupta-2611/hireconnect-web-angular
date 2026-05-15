@@ -6,22 +6,22 @@ export enum UserRole {
 
 export interface LoginRequest {
   email: string;
-  password?: string;
-  provider?: string;
+  password: string;
 }
 
 export interface LoginResponse {
   token: string;
-  refreshToken?: string;
+  refreshToken: string;
   userId: string;
   role: UserRole;
   email: string;
+  message?: string;
 }
 
 export interface RegisterRequest {
   email: string;
-  password?: string;
-  role: UserRole | string;
-  fullName?: string;
-  mobile?: string;
+  password: string;
+  role: string;
+  fullName: string;
+  mobile: string;
 }

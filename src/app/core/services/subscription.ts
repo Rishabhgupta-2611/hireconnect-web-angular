@@ -6,46 +6,75 @@ import {
   PaymentMode,
   SubscriptionPlan,
   SubscriptionPlanResponse,
-  SubscriptionResponse
-} from '../models/recruiter.model';
+  SubscriptionResponse,
+  SubscriptionRequest,
+  RenewSubscriptionRequest
+} from '../models/subscription.model';
 
 @Injectable({ providedIn: 'root' })
 export class SubscriptionService {
   private api = inject(Api);
 
+  // Subscription endpoints
   getPlans(): Observable<SubscriptionPlanResponse[]> {
     return this.api.get<SubscriptionPlanResponse[]>('/subscriptions/plans');
+  }
+
+  subscribe(request: SubscriptionRequest): Observable<SubscriptionResponse> {
+    return this.api.post<SubscriptionResponse>('/subscriptions', request);
   }
 
   getMySubscription(): Observable<SubscriptionResponse> {
     return this.api.get<SubscriptionResponse>('/subscriptions/me');
   }
 
-  subscribe(payload: { plan: SubscriptionPlan; paymentMode?: PaymentMode }): Observable<SubscriptionResponse> {
-    return this.api.post<SubscriptionResponse>('/subscriptions', payload);
+  getMySubscriptionHistory(): Observable<SubscriptionResponse[]> {
+    return this.api.get<SubscriptionResponse[]>('/subscriptions/me/history');
   }
 
-  changePlan(subscriptionId: number, payload: { plan: SubscriptionPlan; paymentMode?: PaymentMode }): Observable<SubscriptionResponse> {
-    return this.api.patch<SubscriptionResponse>(`/subscriptions/${subscriptionId}/plan`, payload);
+  getSubscriptionById(subscriptionId: number): Observable<SubscriptionResponse> {
+    return this.api.get<SubscriptionResponse>(`/subscriptions/${subscriptionId}`);
+  }
+
+  getSubscriptionsByRecruiter(recruiterId: string): Observable<SubscriptionResponse[]> {
+    return this.api.get<SubscriptionResponse[]>(`/subscriptions/recruiter/${recruiterId}`);
+  }
+
+  getCurrentSubscriptionByRecruiter(recruiterId: string): Observable<SubscriptionResponse> {
+    return this.api.get<SubscriptionResponse>(`/subscriptions/recruiter/${recruiterId}/current`);
+  }
+
+  changePlan(subscriptionId: number, request: SubscriptionRequest): Observable<SubscriptionResponse> {
+    return this.api.patch<SubscriptionResponse>(`/subscriptions/${subscriptionId}/plan`, request);
   }
 
   cancelSubscription(subscriptionId: number): Observable<SubscriptionResponse> {
     return this.api.patch<SubscriptionResponse>(`/subscriptions/${subscriptionId}/cancel`, {});
   }
 
-  renewSubscription(subscriptionId: number, paymentMode?: PaymentMode): Observable<SubscriptionResponse> {
-    const payload = paymentMode ? { paymentMode } : {};
-    return this.api.patch<SubscriptionResponse>(`/subscriptions/${subscriptionId}/renew`, payload);
+  renewSubscription(subscriptionId: number, request?: RenewSubscriptionRequest): Observable<SubscriptionResponse> {
+    return this.api.patch<SubscriptionResponse>(`/subscriptions/${subscriptionId}/renew`, request || {});
   }
 
-  getMyInvoices(): Observable<InvoiceResponse[]> {
-    return this.api.get<InvoiceResponse[]>('/invoices/me');
-  }
-
+  // Admin subscription endpoints
   getAllSubscriptions(): Observable<SubscriptionResponse[]> {
     return this.api.get<SubscriptionResponse[]>('/subscriptions');
   }
 
+  // Invoice endpoints
+  getMyInvoices(): Observable<InvoiceResponse[]> {
+    return this.api.get<InvoiceResponse[]>('/invoices/me');
+  }
+
+  getInvoiceById(invoiceId: number): Observable<InvoiceResponse> {
+    return this.api.get<InvoiceResponse>(`/invoices/${invoiceId}`);
+  }
+
+  getInvoicesByRecruiter(recruiterId: string): Observable<InvoiceResponse[]> {
+    return this.api.get<InvoiceResponse[]>(`/invoices/recruiter/${recruiterId}`);
+  }
+
+  // Admin invoice endpoints
   getAllInvoices(): Observable<InvoiceResponse[]> {
     return this.api.get<InvoiceResponse[]>('/invoices');
   }

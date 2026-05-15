@@ -1,12 +1,14 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { NgIf, NgFor, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { Admin } from '../../../core/services/admin';
 import { AdminUserResponse } from '../../../core/models/admin.model';
 
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [NgIf, NgFor, DatePipe],
+  imports: [NgIf, NgFor, DatePipe, RouterLink, FormsModule],
   templateUrl: './users.html',
   styleUrl: './users.scss',
 })
@@ -14,8 +16,11 @@ export class Users implements OnInit {
   private adminService = inject(Admin);
 
   users: AdminUserResponse[] = [];
+  filteredUsers: AdminUserResponse[] = [];
   isLoading = true;
   errorMessage = '';
+  successMessage = '';
+  searchText = '';
 
   ngOnInit(): void {
     this.loadUsers();
@@ -26,6 +31,7 @@ export class Users implements OnInit {
     this.adminService.getAllUsers().subscribe({
       next: (data) => {
         this.users = data;
+        this.filteredUsers = data;
         this.isLoading = false;
       },
       error: (err) => {
@@ -33,6 +39,19 @@ export class Users implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  filterUsers(): void {
+    if (!this.searchText) {
+      this.filteredUsers = this.users;
+      return;
+    }
+    const lower = this.searchText.toLowerCase();
+    this.filteredUsers = this.users.filter(u => 
+      u.email.toLowerCase().includes(lower) || 
+      u.role.toLowerCase().includes(lower) || 
+      u.userId.toLowerCase().includes(lower)
+    );
   }
 
   toggleStatus(user: AdminUserResponse): void {
@@ -44,8 +63,15 @@ export class Users implements OnInit {
       this.adminService.activateUser(user.userId);
 
     request.subscribe({
-      next: () => this.loadUsers(),
-      error: (err) => alert(`Failed to ${action} user.`)
+      next: () => {
+        this.successMessage = `User ${action}d successfully.`;
+        this.errorMessage = '';
+        this.loadUsers();
+      },
+      error: (err) => {
+        this.errorMessage = `Failed to ${action} user.`;
+        this.successMessage = '';
+      }
     });
   }
 }

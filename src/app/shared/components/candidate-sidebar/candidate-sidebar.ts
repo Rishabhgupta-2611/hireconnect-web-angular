@@ -1,7 +1,8 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIf } from '@angular/common';
 import { NotificationService } from '../../../core/services/notification';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-candidate-sidebar',
@@ -10,14 +11,19 @@ import { NotificationService } from '../../../core/services/notification';
   templateUrl: './candidate-sidebar.html',
   styleUrl: './candidate-sidebar.scss',
 })
-export class CandidateSidebar implements OnInit {
+export class CandidateSidebar implements OnInit, OnDestroy {
   private notificationService = inject(NotificationService);
+  private sub?: Subscription;
   unreadCount = 0;
 
   ngOnInit(): void {
-    this.notificationService.getUnreadCount().subscribe({
-      next: (count) => this.unreadCount = count,
-      error: () => {}
-    });
+    this.notificationService.refreshUnreadCount();
+    this.sub = this.notificationService.unreadCount$.subscribe(
+      (count) => this.unreadCount = count
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
   }
 }

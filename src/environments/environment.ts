@@ -1,5 +1,5 @@
 export const environment = {
-  production: false,
-  apiGatewayUrl: 'http://localhost:8080',
-  apiBaseUrl: 'http://localhost:8080/api/v1'
+  production: true,
+  apiBaseUrl: 'http://localhost:8080/api/v1',
+  apiGatewayUrl: 'http://localhost:8080'
 };

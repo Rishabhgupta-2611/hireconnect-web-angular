@@ -1,12 +1,17 @@
-<app-navbar></app-navbar>
-<div class="container-fluid">
-  <div class="row">
-    <div class="col-md-3 col-lg-2 p-0 bg-light border-end min-vh-100">
-      <app-candidate-sidebar></app-candidate-sidebar>
-    </div>
-    <div class="col-md-9 col-lg-10 p-4">
-      <router-outlet></router-outlet>
-    </div>
-  </div>
+<!-- Candidate Layout -->
+<app-navbar (menuToggle)="toggleSidebar()"></app-navbar>
+
+<div class="hc-layout">
+  <!-- Sidebar overlay for mobile -->
+  <div class="sidebar-overlay" [class.active]="sidebarOpen" (click)="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <app-candidate-sidebar [ngClass]="{'sidebar-open': sidebarOpen}"></app-candidate-sidebar>
+
+  <!-- Main content -->
+  <main class="hc-content" id="main-content">
+    <router-outlet></router-outlet>
+  </main>
 </div>
+
 <app-footer></app-footer>

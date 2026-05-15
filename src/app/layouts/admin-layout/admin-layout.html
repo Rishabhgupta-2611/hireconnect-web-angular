@@ -1,12 +1,13 @@
-<app-navbar></app-navbar>
-<div class="container-fluid">
-  <div class="row">
-    <div class="col-md-3 col-lg-2 p-0 bg-light border-end min-vh-100">
-      <app-admin-sidebar></app-admin-sidebar>
-    </div>
-    <div class="col-md-9 col-lg-10 p-4">
-      <router-outlet></router-outlet>
-    </div>
-  </div>
+<!-- Admin Layout -->
+<app-navbar (menuToggle)="toggleSidebar()"></app-navbar>
+
+<div class="hc-layout">
+  <div class="sidebar-overlay" [class.active]="sidebarOpen" (click)="closeSidebar()"></div>
+  <app-admin-sidebar [ngClass]="{'sidebar-open': sidebarOpen}"></app-admin-sidebar>
+
+  <main class="hc-content" id="main-content">
+    <router-outlet></router-outlet>
+  </main>
 </div>
+
 <app-footer></app-footer>

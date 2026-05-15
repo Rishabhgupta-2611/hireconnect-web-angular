@@ -10,5 +10,7 @@ export const authGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
+  // For cookie-based auth, if not logged in, redirect to login
+  // The validateToken call should be made during app initialization
   return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };

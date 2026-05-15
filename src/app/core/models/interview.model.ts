@@ -25,10 +25,6 @@ export interface RescheduleRequest {
   newScheduledAt: string;
 }
 
-export interface StatusUpdateRequest {
-  status: InterviewStatus;
-}
-
 export interface FeedbackUpdateRequest {
   feedback: string;
 }
@@ -48,4 +44,3 @@ export interface InterviewResponse {
   createdAt: string;
   updatedAt: string;
 }
-

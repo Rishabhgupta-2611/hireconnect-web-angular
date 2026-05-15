@@ -21,10 +21,13 @@ export class Login {
     password: ['', [Validators.required, Validators.minLength(8)]]
   });
 
+  submitted: boolean = false;
   errorMessage: string = '';
   isSubmitting: boolean = false;
 
   onSubmit() {
+    this.submitted = true;
+    this.loginForm.markAllAsTouched();
     if (this.loginForm.invalid) return;
 
     this.isSubmitting = true;

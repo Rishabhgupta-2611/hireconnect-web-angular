@@ -1,19 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Api } from './api';
-import { JobResponse, JobStatus } from '../models/job.model';
+import { JobResponse, JobStatus, JobRequest, JobSearchRequest, PagedJobResponse } from '../models/job.model';
 import { HttpParams } from '@angular/common/http';
-
-export type JobSearchFilters = Partial<{
-  title: string;
-  category: string;
-  location: string;
-  salaryMin: number;
-  salaryMax: number;
-  experienceRequired: number;
-  status: JobStatus;
-  postedBy: string;
-}>;
 
 @Injectable({
   providedIn: 'root'
@@ -21,47 +10,74 @@ export type JobSearchFilters = Partial<{
 export class Job {
   private api = inject(Api);
 
-  getJobs(filters: JobSearchFilters = {}): Observable<JobResponse[]> {
+  getJobs(searchRequest: JobSearchRequest = {}): Observable<PagedJobResponse> {
     let params = new HttpParams();
-    const supportedKeys: (keyof JobSearchFilters)[] = [
+    const supportedKeys: (keyof JobSearchRequest)[] = [
       'title',
       'category',
       'location',
+      'type',
+      'skill',
       'salaryMin',
       'salaryMax',
       'experienceRequired',
       'status',
-      'postedBy'
+      'postedBy',
+      'page',
+      'size',
+      'sortBy',
+      'sortDirection'
     ];
 
     supportedKeys.forEach((key) => {
-      const value = filters[key];
+      const value = searchRequest[key];
       if (value !== null && value !== undefined && value !== '') {
         params = params.set(String(key), String(value));
       }
     });
-    return this.api.get<JobResponse[]>('/jobs', { params });
+    return this.api.get<PagedJobResponse>('/jobs', { params });
   }
 
   getJobById(jobId: number): Observable<JobResponse> {
     return this.api.get<JobResponse>(`/jobs/${jobId}`);
   }
 
-  getMyJobs(status?: JobStatus): Observable<JobResponse[]> {
-    const params = status ? new HttpParams().set('status', status) : undefined;
-    return this.api.get<JobResponse[]>('/jobs/me', params ? { params } : undefined);
+  getMyJobs(status?: JobStatus, page?: number, size?: number): Observable<PagedJobResponse> {
+    let params = new HttpParams();
+    if (status) {
+      params = params.set('status', status);
+    }
+    if (page !== undefined && page !== null) {
+      params = params.set('page', page.toString());
+    }
+    if (size !== undefined && size !== null) {
+      params = params.set('size', size.toString());
+    }
+    return this.api.get<PagedJobResponse>('/jobs/me', { params });
   }
 
-  createJob(data: any): Observable<JobResponse> {
-    return this.api.post<JobResponse>('/jobs', data);
+  createJob(request: JobRequest): Observable<JobResponse> {
+    return this.api.post<JobResponse>('/jobs', request);
   }
 
-  updateJob(jobId: number, data: any): Observable<JobResponse> {
-    return this.api.put<JobResponse>(`/jobs/${jobId}`, data);
+  updateJob(jobId: number, request: JobRequest): Observable<JobResponse> {
+    return this.api.put<JobResponse>(`/jobs/${jobId}`, request);
   }
 
-  changeStatus(jobId: number, status: JobStatus): Observable<JobResponse> {
+  changeJobStatus(jobId: number, status: JobStatus): Observable<JobResponse> {
     const params = new HttpParams().set('status', status);
     return this.api.patch<JobResponse>(`/jobs/${jobId}/status`, {}, { params });
+  }
+
+  deleteJob(jobId: number): Observable<void> {
+    return this.api.delete<void>(`/jobs/${jobId}`);
+  }
+
+  getJobsByRecruiter(recruiterId: string, status?: JobStatus): Observable<PagedJobResponse> {
+    let params = new HttpParams().set('postedBy', recruiterId);
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.api.get<PagedJobResponse>(`/jobs/recruiter/${recruiterId}`, { params });
   }
 }

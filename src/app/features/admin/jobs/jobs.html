@@ -1,12 +1,19 @@
-<div class="card shadow-sm border-0 mb-4">
-  <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
-    <h3 class="fw-bold mb-0">Platform Jobs</h3>
-    <p class="text-muted">Monitor all job postings</p>
+<!-- Admin Jobs -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-briefcase-fill me-2 text-success"></i>Platform Jobs
+    </h1>
+    <p class="page-subtitle">Monitor and moderate all job postings</p>
   </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
   <div class="card-body">
-    
-    <form [formGroup]="filterForm" (ngSubmit)="onFilter()" class="row g-2 mb-4">
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()" class="row g-3 align-items-end">
       <div class="col-md-3">
+        <label class="form-label">Status</label>
         <select class="form-select" formControlName="status">
           <option value="">All Statuses</option>
           <option value="OPEN">Open</option>
@@ -15,30 +22,61 @@
         </select>
       </div>
       <div class="col-md-3">
-        <input type="text" class="form-control" formControlName="category" placeholder="Category (e.g. IT)">
+        <label class="form-label">Category</label>
+        <input type="text" class="form-control" formControlName="category" placeholder="e.g. IT">
       </div>
       <div class="col-md-3">
-        <input type="text" class="form-control" formControlName="location" placeholder="Location">
+        <label class="form-label">Location</label>
+        <input type="text" class="form-control" formControlName="location" placeholder="e.g. Mumbai">
       </div>
       <div class="col-md-3 d-flex gap-2">
-        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-filter"></i> Filter</button>
-        <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()"><i class="bi bi-x"></i></button>
+        <button type="submit" class="btn btn-primary flex-grow-1">
+          <i class="bi bi-funnel me-1"></i>Filter
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">
+          <i class="bi bi-x-lg"></i>
+        </button>
       </div>
     </form>
+  </div>
+</div>
 
-    <div *ngIf="isLoading" class="text-center py-5">
-      <div class="spinner-border text-info" role="status"></div>
-    </div>
+<!-- Alerts -->
+<div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show mb-4">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+  <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+</div>
+<div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show mb-4">
+  <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+  <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+</div>
 
-    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status"></div>
+  <span class="loading-text">Loading jobs...</span>
+</div>
 
-    <div *ngIf="!isLoading && jobs.length === 0" class="text-center py-5 bg-light rounded border">
-      <h5 class="text-muted mb-0">No jobs found matching criteria.</h5>
-    </div>
+<!-- Empty State -->
+<div *ngIf="!isLoading && jobs.length === 0" class="card">
+  <div class="card-body empty-state">
+    <i class="bi bi-briefcase empty-icon"></i>
+    <h5>No jobs found</h5>
+    <p>No jobs match your current filter criteria.</p>
+  </div>
+</div>
 
-    <div *ngIf="!isLoading && jobs.length > 0" class="table-responsive">
-      <table class="table table-hover align-middle">
-        <thead class="table-light">
+<!-- Table -->
+<div *ngIf="!isLoading && jobs.length > 0" class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-700" style="color:#1e293b;">
+      <i class="bi bi-table me-2 text-success"></i>{{ jobs.length }} Listing{{ jobs.length !== 1 ? 's' : '' }}
+    </span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
           <tr>
             <th>Job Title</th>
             <th>Company</th>
@@ -46,23 +84,81 @@
             <th>Type</th>
             <th>Posted On</th>
             <th>Status</th>
+            <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let job of jobs">
-            <td class="fw-medium">{{ job.title }}</td>
-            <td class="text-truncate" style="max-width: 100px;" title="{{ job.company }}">{{ job.company }}</td>
-            <td>{{ job.location }}</td>
-            <td>{{ job.type }}</td>
-            <td>{{ job.postedAt | date:'mediumDate' }}</td>
             <td>
-              <span class="badge" 
-                    [class.bg-success]="job.status === 'OPEN'" 
-                    [class.bg-secondary]="job.status === 'CLOSED'" 
-                    [class.bg-warning]="job.status === 'PAUSED'"
-                    [class.bg-danger]="job.status === 'DELETED'">
+              <div class="fw-600" style="color:#1e293b;">{{ job.title }}</div>
+              <div class="text-xs text-muted">{{ job.category }}</div>
+            </td>
+            <td class="text-truncate" style="max-width:120px;" title="{{ job.company }}">
+              {{ job.company || '—' }}
+            </td>
+            <td>
+              <span class="text-sm">
+                <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ job.location }}
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ job.type }}</span>
+            </td>
+            <td>
+              <span class="fw-500">{{ job.postedAt | date:'mediumDate' }}</span>
+            </td>
+            <td>
+              <span class="badge"
+                    [class.badge-open]="job.status === 'OPEN'"
+                    [class.badge-paused]="job.status === 'PAUSED'"
+                    [class.badge-closed]="job.status === 'CLOSED'"
+                    [class.badge-rejected]="job.status === 'DELETED'">
+                <i class="bi bi-circle-fill me-1" style="font-size:.45rem;"></i>
                 {{ job.status }}
               </span>
+            </td>
+            <td class="text-end">
+              <div class="d-flex gap-2 justify-content-end">
+                <!-- Status dropdown (Angular-controlled, no Bootstrap JS needed) -->
+                <div class="dropdown" style="position:relative;">
+                  <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                          type="button"
+                          (click)="toggleDropdown(job.jobId)"
+                          [disabled]="job.status === 'DELETED' || savingJobId === job.jobId">
+                    <span *ngIf="savingJobId === job.jobId" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                    <i *ngIf="savingJobId !== job.jobId" class="bi bi-sliders me-1"></i>Status
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end"
+                      [class.show]="openDropdownJobId === job.jobId"
+                      style="position:absolute;right:0;z-index:1050;">
+                    <li>
+                      <button class="dropdown-item" (click)="changeStatus(job, JobStatus.OPEN)"
+                              [class.active]="job.status === 'OPEN'">
+                        <i class="bi bi-play-circle me-2 text-success"></i>Open
+                      </button>
+                    </li>
+                    <li>
+                      <button class="dropdown-item" (click)="changeStatus(job, JobStatus.PAUSED)"
+                              [class.active]="job.status === 'PAUSED'">
+                        <i class="bi bi-pause-circle me-2 text-warning"></i>Pause
+                      </button>
+                    </li>
+                    <li>
+                      <button class="dropdown-item" (click)="changeStatus(job, JobStatus.CLOSED)"
+                              [class.active]="job.status === 'CLOSED'">
+                        <i class="bi bi-x-circle me-2 text-danger"></i>Close
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+                <!-- Delete -->
+                <button class="btn btn-sm btn-outline-danger"
+                        (click)="deleteJob(job)"
+                        [disabled]="job.status === 'DELETED'"
+                        title="Delete Job">
+                  <i class="bi bi-trash-fill"></i>
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>

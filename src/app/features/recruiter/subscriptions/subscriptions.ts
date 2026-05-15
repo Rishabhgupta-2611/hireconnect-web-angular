@@ -2,7 +2,15 @@ import { Component, inject, OnInit } from '@angular/core';
 import { NgIf, NgFor, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SubscriptionService } from '../../../core/services/subscription';
-import { PaymentMode, SubscriptionPlan, SubscriptionPlanResponse, SubscriptionResponse } from '../../../core/models/recruiter.model';
+import { 
+  PaymentMode, 
+  SubscriptionPlan, 
+  SubscriptionPlanResponse, 
+  SubscriptionResponse,
+  SubscriptionRequest,
+  RenewSubscriptionRequest,
+  SubscriptionStatus
+} from '../../../core/models/subscription.model';
 
 @Component({
   selector: 'app-subscriptions',
@@ -16,17 +24,24 @@ export class Subscriptions implements OnInit {
 
   plans: SubscriptionPlanResponse[] = [];
   currentSub: SubscriptionResponse | null = null;
+  subscriptionHistory: SubscriptionResponse[] = [];
   
   isLoadingPlans = true;
   isLoadingSub = true;
+  isLoadingHistory = true;
   isSubscribing = false;
   actionError = '';
 
-  selectedPaymentMode: PaymentMode = 'CARD';
+  selectedPaymentMode: PaymentMode = PaymentMode.CARD;
+  
+  // Expose enums to template
+  PaymentMode = PaymentMode;
+  SubscriptionStatus = SubscriptionStatus;
 
   ngOnInit(): void {
     this.loadPlans();
     this.loadCurrentSubscription();
+    this.loadSubscriptionHistory();
   }
 
   loadPlans(): void {
@@ -52,6 +67,19 @@ export class Subscriptions implements OnInit {
     });
   }
 
+  loadSubscriptionHistory(): void {
+    this.subscriptionService.getMySubscriptionHistory().subscribe({
+      next: (data) => {
+        this.subscriptionHistory = data;
+        this.isLoadingHistory = false;
+      },
+      error: () => {
+        this.subscriptionHistory = [];
+        this.isLoadingHistory = false;
+      }
+    });
+  }
+
   canManageCurrentSubscription(): boolean {
     return !!this.currentSub && (this.currentSub.status === 'ACTIVE' || this.currentSub.status === 'CANCELLED' || this.currentSub.status === 'EXPIRED');
   }
@@ -61,13 +89,14 @@ export class Subscriptions implements OnInit {
       return;
     }
     this.isSubscribing = true;
-    const payload = plan === 'FREE' ? { plan } : { plan, paymentMode: this.selectedPaymentMode };
-    this.subscriptionService.subscribe(payload).subscribe({
+    const request: SubscriptionRequest = plan === SubscriptionPlan.FREE ? { plan } : { plan, paymentMode: this.selectedPaymentMode };
+    this.subscriptionService.subscribe(request).subscribe({
       next: () => {
         this.isSubscribing = false;
         this.actionError = '';
         alert('Subscription successful!');
         this.loadCurrentSubscription();
+        this.loadSubscriptionHistory();
       },
       error: (err) => {
         this.isSubscribing = false;
@@ -84,12 +113,13 @@ export class Subscriptions implements OnInit {
       return;
     }
     this.isSubscribing = true;
-    const payload = plan === 'FREE' ? { plan } : { plan, paymentMode: this.selectedPaymentMode };
-    this.subscriptionService.changePlan(this.currentSub.subscriptionId, payload).subscribe({
+    const request: SubscriptionRequest = plan === SubscriptionPlan.FREE ? { plan } : { plan, paymentMode: this.selectedPaymentMode };
+    this.subscriptionService.changePlan(this.currentSub.subscriptionId, request).subscribe({
       next: () => {
         this.isSubscribing = false;
         this.actionError = '';
         this.loadCurrentSubscription();
+        this.loadSubscriptionHistory();
       },
       error: (err) => {
         this.isSubscribing = false;
@@ -108,6 +138,7 @@ export class Subscriptions implements OnInit {
         this.isSubscribing = false;
         this.actionError = '';
         this.loadCurrentSubscription();
+        this.loadSubscriptionHistory();
       },
       error: (err) => {
         this.isSubscribing = false;
@@ -121,17 +152,31 @@ export class Subscriptions implements OnInit {
       return;
     }
     this.isSubscribing = true;
-    const paymentMode = this.currentSub.plan === 'FREE' ? undefined : this.selectedPaymentMode;
-    this.subscriptionService.renewSubscription(this.currentSub.subscriptionId, paymentMode).subscribe({
+    const request: RenewSubscriptionRequest = this.currentSub.plan === SubscriptionPlan.FREE ? {} : { paymentMode: this.selectedPaymentMode };
+    this.subscriptionService.renewSubscription(this.currentSub.subscriptionId, request).subscribe({
       next: () => {
         this.isSubscribing = false;
         this.actionError = '';
         this.loadCurrentSubscription();
+        this.loadSubscriptionHistory();
       },
       error: (err) => {
         this.isSubscribing = false;
         this.actionError = err.error?.message || 'Failed to renew subscription.';
       }
     });
+  }
+
+  getStatusBadgeClass(status: SubscriptionStatus): string {
+    switch (status) {
+      case SubscriptionStatus.ACTIVE:
+        return 'bg-success';
+      case SubscriptionStatus.CANCELLED:
+        return 'bg-warning';
+      case SubscriptionStatus.EXPIRED:
+        return 'bg-danger';
+      default:
+        return 'bg-secondary';
+    }
   }
 }

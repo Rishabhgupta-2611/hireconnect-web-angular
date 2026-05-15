@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { NgIf, NgFor, DatePipe } from '@angular/common';
+import { NgIf, NgFor, NgClass, DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Interview } from '../../../core/services/interview';
 import { InterviewResponse, InterviewStatus } from '../../../core/models/interview.model';
@@ -7,7 +8,7 @@ import { InterviewResponse, InterviewStatus } from '../../../core/models/intervi
 @Component({
   selector: 'app-interviews',
   standalone: true,
-  imports: [NgIf, NgFor, DatePipe, RouterLink],
+  imports: [NgIf, NgFor, NgClass, DatePipe, FormsModule, RouterLink],
   templateUrl: './interviews.html',
   styleUrl: './interviews.scss',
 })
@@ -17,7 +18,14 @@ export class Interviews implements OnInit {
   interviews: InterviewResponse[] = [];
   isLoading = true;
   errorMessage = '';
+  successMessage = '';
   InterviewStatus = InterviewStatus;
+
+  // Reschedule state
+  rescheduleId: string | null = null;
+  rescheduleDate = '';
+  rescheduleTime = '';
+  rescheduleError = '';
 
   ngOnInit(): void {
     this.loadInterviews();
@@ -37,26 +45,70 @@ export class Interviews implements OnInit {
   }
 
   confirmInterview(id: string): void {
+    if (!confirm('Confirm this interview?')) return;
     this.interviewService.confirmInterview(id).subscribe({
-      next: () => this.loadInterviews(),
-      error: (err) => alert('Failed to confirm interview.')
+      next: () => {
+        this.successMessage = 'Interview confirmed successfully.';
+        this.errorMessage = '';
+        this.loadInterviews();
+      },
+      error: (err) => {
+        this.errorMessage = err.error?.message || 'Failed to confirm interview.';
+        this.successMessage = '';
+      }
     });
   }
 
-  rescheduleInterview(id: string): void {
-    const newScheduledAt = prompt('Enter new scheduledAt (YYYY-MM-DDTHH:mm)', '');
-    if (!newScheduledAt) return;
-    this.interviewService.rescheduleInterview(id, newScheduledAt).subscribe({
-      next: () => this.loadInterviews(),
-      error: (err) => alert(err.error?.message || 'Failed to reschedule interview.')
+  openReschedule(id: string): void {
+    this.rescheduleId = id;
+    this.rescheduleDate = '';
+    this.rescheduleTime = '';
+    this.rescheduleError = '';
+  }
+
+  cancelReschedule(): void {
+    this.rescheduleId = null;
+    this.rescheduleDate = '';
+    this.rescheduleTime = '';
+    this.rescheduleError = '';
+  }
+
+  submitReschedule(): void {
+    if (!this.rescheduleDate || !this.rescheduleTime) {
+      this.rescheduleError = 'Please select both date and time.';
+      return;
+    }
+    const newScheduledAt = `${this.rescheduleDate}T${this.rescheduleTime}`;
+    const now = new Date().toISOString().slice(0, 16);
+    if (newScheduledAt < now) {
+      this.rescheduleError = 'Cannot schedule in the past.';
+      return;
+    }
+    this.interviewService.rescheduleInterview(this.rescheduleId!, newScheduledAt).subscribe({
+      next: () => {
+        this.successMessage = 'Interview rescheduled successfully.';
+        this.errorMessage = '';
+        this.cancelReschedule();
+        this.loadInterviews();
+      },
+      error: (err) => {
+        this.rescheduleError = err.error?.message || 'Failed to reschedule interview.';
+      }
     });
   }
 
   cancelInterview(id: string): void {
     if (!confirm('Cancel this interview?')) return;
     this.interviewService.cancelInterview(id).subscribe({
-      next: () => this.loadInterviews(),
-      error: (err) => alert(err.error?.message || 'Failed to cancel interview.')
+      next: () => {
+        this.successMessage = 'Interview cancelled successfully.';
+        this.errorMessage = '';
+        this.loadInterviews();
+      },
+      error: (err) => {
+        this.errorMessage = err.error?.message || 'Failed to cancel interview.';
+        this.successMessage = '';
+      }
     });
   }
 
@@ -69,5 +121,9 @@ export class Interviews implements OnInit {
       case 'CANCELLED': return 'bg-danger';
       default: return 'bg-secondary';
     }
+  }
+
+  get todayMin(): string {
+    return new Date().toISOString().split('T')[0];
   }
 }

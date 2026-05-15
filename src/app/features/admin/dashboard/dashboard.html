@@ -1,110 +1,144 @@
-<div class="mb-4 d-flex justify-content-between align-items-center">
+<!-- Admin Dashboard -->
+
+<!-- Page Header -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
   <div>
-    <h2 class="fw-bold">Platform Overview</h2>
-    <p class="text-muted">High-level metrics for HireConnect</p>
+    <h1 class="page-title">
+      <i class="bi bi-shield-lock-fill me-2 text-primary"></i>Platform Overview
+    </h1>
+    <p class="page-subtitle">High-level metrics for HireConnect</p>
   </div>
+  <span class="badge rounded-pill px-3 py-2" style="background:#ede9fe;color:#4f46e5;font-size:.85rem;">
+    <i class="bi bi-shield-check me-1"></i> Admin Portal
+  </span>
 </div>
 
-<div *ngIf="isLoading" class="text-center py-5">
-  <div class="spinner-border text-info" role="status"></div>
+<!-- Error -->
+<div *ngIf="errorMessage" class="alert alert-danger mb-4">{{ errorMessage }}</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+  <span class="loading-text">Loading platform data...</span>
 </div>
 
-<div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+<!-- KPI Stats Row -->
+<div *ngIf="!isLoading" class="row g-4 mb-4">
 
-<div *ngIf="!isLoading && summary" class="row g-4 mb-5">
-  <div class="col-md-3">
-    <div class="card shadow-sm border-0 border-start border-4 border-primary h-100 bg-white">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <div class="text-muted fw-semibold">Total Jobs</div>
-          <i class="bi bi-briefcase fs-3 text-primary" style="opacity: 0.3;"></i>
+  <!-- Total Users -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card position-relative overflow-hidden h-100"
+         style="background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;">
+      <div class="stat-card-body">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value">{{ totalUsers }}</div>
+        <div class="stat-meta">
+          {{ candidatesCount }} Candidates &bull; {{ recruitersCount }} Recruiters
         </div>
-        <h2 class="display-5 fw-bold text-dark mb-0">{{ summary.totalJobs }}</h2>
-        <div class="small text-success mt-2"><i class="bi bi-arrow-up-short"></i> {{ summary.openJobs }} currently active</div>
       </div>
-    </div>
-  </div>
-  
-  <div class="col-md-3">
-    <div class="card shadow-sm border-0 border-start border-4 border-info h-100 bg-white">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <div class="text-muted fw-semibold">Total Applications</div>
-          <i class="bi bi-file-earmark-text fs-3 text-info" style="opacity: 0.3;"></i>
-        </div>
-        <h2 class="display-5 fw-bold text-dark mb-0">{{ summary.totalApplications }}</h2>
-        <div class="small text-muted mt-2">{{ summary.shortlistedCount }} shortlisted across platform</div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="col-md-3">
-    <div class="card shadow-sm border-0 border-start border-4 border-warning h-100 bg-white">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <div class="text-muted fw-semibold">Interviews Scheduled</div>
-          <i class="bi bi-calendar-event fs-3 text-warning" style="opacity: 0.3;"></i>
-        </div>
-        <h2 class="display-5 fw-bold text-dark mb-0">{{ summary.interviewScheduledCount }}</h2>
-      </div>
+      <i class="bi bi-people-fill stat-icon"></i>
     </div>
   </div>
 
-  <div class="col-md-3">
-    <div class="card shadow-sm border-0 border-start border-4 border-success h-100 bg-white">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <div class="text-muted fw-semibold">Platform Hires</div>
-          <i class="bi bi-trophy fs-3 text-success" style="opacity: 0.3;"></i>
+  <!-- Total Jobs -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card position-relative overflow-hidden h-100"
+         style="background:linear-gradient(135deg,#10b981,#34d399);color:#fff;">
+      <div class="stat-card-body">
+        <div class="stat-label">Total Jobs</div>
+        <div class="stat-value">{{ totalJobs }}</div>
+        <div class="stat-meta">
+          {{ openJobs }} Open &bull; {{ pausedJobs }} Paused &bull; {{ closedJobs }} Closed
         </div>
-        <h2 class="display-5 fw-bold text-dark mb-0">{{ summary.offeredCount }}</h2>
       </div>
+      <i class="bi bi-briefcase-fill stat-icon"></i>
+    </div>
+  </div>
+
+  <!-- Applications -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card position-relative overflow-hidden h-100"
+         style="background:linear-gradient(135deg,#0ea5e9,#38bdf8);color:#fff;">
+      <div class="stat-card-body">
+        <div class="stat-label">Applications</div>
+        <div class="stat-value">{{ summary?.totalApplications || 0 }}</div>
+        <div class="stat-meta">
+          {{ summary?.shortlistedCount || 0 }} Shortlisted &bull; {{ summary?.interviewScheduledCount || 0 }} Interviews
+        </div>
+      </div>
+      <i class="bi bi-file-earmark-text-fill stat-icon"></i>
+    </div>
+  </div>
+
+  <!-- Platform Revenue -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card position-relative overflow-hidden h-100"
+         style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#fff;">
+      <div class="stat-card-body">
+        <div class="stat-label">Platform Revenue</div>
+        <div class="stat-value" style="font-size:1.8rem;">${{ totalRevenue | number:'1.2-2' }}</div>
+        <div class="stat-meta">{{ activeSubscriptions }} Active Subscriptions</div>
+      </div>
+      <i class="bi bi-currency-dollar stat-icon"></i>
     </div>
   </div>
 </div>
 
-<div *ngIf="!isLoading" class="row g-4">
-  <div class="col-md-4">
-    <a routerLink="/admin/users" class="text-decoration-none">
-      <div class="card shadow-sm border-0 h-100 bg-light admin-shortcut-card">
-        <div class="card-body p-4 text-center">
-          <i class="bi bi-people fs-1 text-dark mb-3"></i>
-          <h5 class="fw-bold text-dark">User Management</h5>
-          <p class="text-muted small mb-0">Suspend or activate accounts</p>
+<!-- Quick Actions -->
+<div *ngIf="!isLoading">
+  <h5 class="fw-700 mb-3" style="color:#1e293b;">
+    <i class="bi bi-lightning-charge-fill text-warning me-2"></i>Quick Actions
+  </h5>
+
+  <div class="row g-4">
+    <div class="col-sm-6 col-xl-3">
+      <a routerLink="/admin/users" class="text-decoration-none">
+        <div class="card shortcut-card h-100">
+          <div class="card-body py-4">
+            <i class="bi bi-people-fill shortcut-icon text-primary"></i>
+            <h6 class="fw-700 mb-1">User Management</h6>
+            <p class="text-sm text-muted mb-0">Manage accounts and profiles</p>
+          </div>
         </div>
-      </div>
-    </a>
-  </div>
-  <div class="col-md-4">
-    <a routerLink="/admin/subscriptions" class="text-decoration-none">
-      <div class="card shadow-sm border-0 h-100 bg-light admin-shortcut-card">
-        <div class="card-body p-4 text-center">
-          <i class="bi bi-credit-card fs-1 text-dark mb-3"></i>
-          <h5 class="fw-bold text-dark">Subscriptions</h5>
-          <p class="text-muted small mb-0">Monitor active company plans</p>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <a routerLink="/admin/jobs" class="text-decoration-none">
+        <div class="card shortcut-card h-100">
+          <div class="card-body py-4">
+            <i class="bi bi-briefcase-fill shortcut-icon text-success"></i>
+            <h6 class="fw-700 mb-1">Job Moderation</h6>
+            <p class="text-sm text-muted mb-0">Monitor and suspend listings</p>
+          </div>
         </div>
-      </div>
-    </a>
-  </div>
-  <div class="col-md-4">
-    <a routerLink="/admin/analytics" class="text-decoration-none">
-      <div class="card shadow-sm border-0 h-100 bg-light admin-shortcut-card">
-        <div class="card-body p-4 text-center">
-          <i class="bi bi-graph-up fs-1 text-dark mb-3"></i>
-          <h5 class="fw-bold text-dark">Deep Analytics</h5>
-          <p class="text-muted small mb-0">View comprehensive hiring reports</p>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <a routerLink="/admin/subscriptions" class="text-decoration-none">
+        <div class="card shortcut-card h-100">
+          <div class="card-body py-4">
+            <i class="bi bi-credit-card-2-front-fill shortcut-icon text-warning"></i>
+            <h6 class="fw-700 mb-1">Billing Center</h6>
+            <p class="text-sm text-muted mb-0">Subscriptions &amp; invoices</p>
+          </div>
         </div>
-      </div>
-    </a>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <a routerLink="/admin/analytics" class="text-decoration-none">
+        <div class="card shortcut-card h-100">
+          <div class="card-body py-4">
+            <i class="bi bi-graph-up-arrow shortcut-icon text-info"></i>
+            <h6 class="fw-700 mb-1">Deep Analytics</h6>
+            <p class="text-sm text-muted mb-0">Comprehensive hiring reports</p>
+          </div>
+        </div>
+      </a>
+    </div>
   </div>
 </div>
-
-<style>
-.admin-shortcut-card {
-  transition: transform 0.2s;
-}
-.admin-shortcut-card:hover {
-  transform: translateY(-5px);
-  background-color: #e9ecef !important;
-}
-</style>

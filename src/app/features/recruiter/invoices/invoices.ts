@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { NgIf, NgFor, CurrencyPipe, DatePipe } from '@angular/common';
 import { SubscriptionService } from '../../../core/services/subscription';
-import { InvoiceResponse } from '../../../core/models/recruiter.model';
+import { InvoiceResponse, PaymentStatus } from '../../../core/models/subscription.model';
 
 @Component({
   selector: 'app-invoices',
@@ -28,5 +28,18 @@ export class Invoices implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  getPaymentStatusBadgeClass(status: PaymentStatus): string {
+    switch (status) {
+      case PaymentStatus.COMPLETED:
+        return 'bg-success';
+      case PaymentStatus.FAILED:
+        return 'bg-danger';
+      case PaymentStatus.CANCELLED:
+        return 'bg-warning';
+      default:
+        return 'bg-secondary';
+    }
   }
 }

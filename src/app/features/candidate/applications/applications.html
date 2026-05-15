@@ -1,42 +1,152 @@
-<div class="card shadow-sm border-0 mb-4">
-  <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
-    <h3 class="fw-bold mb-0">My Applications</h3>
-    <p class="text-muted">Track the status of jobs you've applied for</p>
+<!-- Candidate Applications -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-file-earmark-text-fill me-2 text-primary"></i>My Applications
+    </h1>
+    <p class="page-subtitle">Track the status of jobs you've applied for</p>
   </div>
-  <div class="card-body">
-    
-    <div *ngIf="isLoading" class="text-center py-4">
-      <div class="spinner-border text-primary" role="status"></div>
+  <a routerLink="/jobs" class="btn btn-primary">
+    <i class="bi bi-search"></i> Find More Jobs
+  </a>
+</div>
+
+<!-- Summary Stats -->
+<div *ngIf="!isLoading && applications.length > 0" class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card stat-card-bordered border-primary h-100">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#1e293b;">{{ totalCount }}</div>
+        <div class="stat-label text-muted">Total</div>
+      </div>
     </div>
-
-    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
-
-    <div *ngIf="!isLoading && applications.length === 0" class="text-center py-5">
-      <h5 class="text-muted">You haven't applied to any jobs yet.</h5>
-      <a routerLink="/jobs" class="btn btn-outline-primary mt-3">Browse Jobs</a>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card h-100" style="background:#dbeafe;">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#1d4ed8;">{{ activeCount }}</div>
+        <div class="text-xs fw-600 mt-1" style="color:#1d4ed8;text-transform:uppercase;">In Progress</div>
+      </div>
     </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card h-100" style="background:#d1fae5;">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#065f46;">{{ offeredCount }}</div>
+        <div class="text-xs fw-600 mt-1" style="color:#065f46;text-transform:uppercase;">Offered</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card h-100" style="background:#fee2e2;">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#991b1b;">{{ rejectedCount }}</div>
+        <div class="text-xs fw-600 mt-1" style="color:#991b1b;text-transform:uppercase;">Rejected</div>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <div *ngIf="!isLoading && applications.length > 0" class="table-responsive">
-      <table class="table table-hover align-middle">
-        <thead class="table-light">
+<!-- Filter -->
+<div *ngIf="!isLoading && applications.length > 0" class="card mb-4">
+  <div class="card-body py-3">
+    <div class="row g-3 align-items-center">
+      <div class="col-md-4">
+        <select class="form-select" [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()">
+          <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <span class="badge rounded-pill px-3 py-2" style="background:#ede9fe;color:#4f46e5;font-size:.85rem;">
+          <i class="bi bi-funnel me-1"></i>
+          {{ filteredApplications.length }} result{{ filteredApplications.length !== 1 ? 's' : '' }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+  <span class="loading-text">Loading applications...</span>
+</div>
+
+<!-- Error -->
+<div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+<!-- Empty State -->
+<div *ngIf="!isLoading && applications.length === 0" class="card">
+  <div class="card-body empty-state">
+    <i class="bi bi-inbox empty-icon"></i>
+    <h5>No applications yet</h5>
+    <p>You haven't applied to any jobs yet. Start exploring opportunities!</p>
+    <a routerLink="/jobs" class="btn btn-primary">
+      <i class="bi bi-search me-2"></i>Browse Jobs
+    </a>
+  </div>
+</div>
+
+<!-- Filtered Empty -->
+<div *ngIf="!isLoading && applications.length > 0 && filteredApplications.length === 0" class="card">
+  <div class="card-body empty-state">
+    <i class="bi bi-funnel empty-icon"></i>
+    <h5>No matching applications</h5>
+    <p>Try changing your status filter to see more results.</p>
+  </div>
+</div>
+
+<!-- Table -->
+<div *ngIf="!isLoading && filteredApplications.length > 0" class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-700" style="color:#1e293b;">
+      <i class="bi bi-list-check me-2 text-primary"></i>
+      {{ filteredApplications.length }} Application{{ filteredApplications.length !== 1 ? 's' : '' }}
+    </span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
           <tr>
-            <th>Job Title</th>
+            <th>Job</th>
             <th>Applied On</th>
             <th>Status</th>
-            <th>Action</th>
+            <th class="text-end">Action</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let app of applications">
-            <td class="fw-medium">
-              <a [routerLink]="['/jobs', app.jobId]" class="text-decoration-none">Job #{{ app.jobId }}</a>
-            </td>
-            <td>{{ app.appliedAt | date:'mediumDate' }}</td>
+          <tr *ngFor="let app of filteredApplications">
             <td>
-              <span class="badge {{ getStatusClass(app.status) }}">{{ app.status }}</span>
+              <div class="d-flex align-items-center gap-3">
+                <div class="avatar-circle" style="background:#ede9fe;color:#4f46e5;font-size:.85rem;">
+                  <i class="bi bi-briefcase"></i>
+                </div>
+                <div>
+                  <a [routerLink]="['/jobs', app.jobId]"
+                     class="fw-600 text-decoration-none" style="color:#1e293b;">
+                    {{ app.jobTitle || 'Job #' + app.jobId }}
+                  </a>
+                  <div class="text-xs text-muted">Applied {{ app.appliedAt | date:'mediumDate' }}</div>
+                </div>
+              </div>
             </td>
             <td>
-              <a [routerLink]="['/candidate/applications', app.applicationId]" class="btn btn-sm btn-outline-primary">View</a>
+              <span class="fw-500">{{ app.appliedAt | date:'mediumDate' }}</span>
+            </td>
+            <td>
+              <span class="badge {{ getStatusClass(app.status) }}">
+                <i class="bi bi-circle-fill me-1" style="font-size:.5rem;"></i>
+                {{ app.status }}
+              </span>
+            </td>
+            <td class="text-end">
+              <a [routerLink]="['/candidate/applications', app.applicationId]"
+                 class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye me-1"></i>View
+              </a>
             </td>
           </tr>
         </tbody>

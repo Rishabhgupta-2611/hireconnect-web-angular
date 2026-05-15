@@ -15,13 +15,18 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
 
   let authReq = req;
-  const token = tokenStorage.getToken();
+  const token = tokenStorage.getToken(); // Will be null with cookie flow, but kept for compatibility
 
   const skipAuthUrls = ['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/auth/refresh'];
   const shouldSkipAuth = skipAuthUrls.some(url => req.url.includes(url));
 
+  // Always include withCredentials: true for cookie support
+  // Add Authorization header only if token exists (legacy flow)
   if (token && !shouldSkipAuth) {
     authReq = addTokenHeader(req, token);
+  } else {
+    // Ensure withCredentials: true even without Authorization header
+    authReq = req.clone({ withCredentials: true });
   }
 
   return next(authReq).pipe(
@@ -35,7 +40,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 };
 
 function addTokenHeader(request: HttpRequest<any>, token: string) {
-  return request.clone({ headers: request.headers.set('Authorization', 'Bearer ' + token) });
+  return request.clone({ 
+    headers: request.headers.set('Authorization', 'Bearer ' + token),
+    withCredentials: true 
+  });
 }
 
 function handle401Error(request: HttpRequest<any>, next: HttpHandlerFn, tokenStorage: TokenStorage, authService: Auth, router: Router): Observable<any> {
@@ -43,35 +51,30 @@ function handle401Error(request: HttpRequest<any>, next: HttpHandlerFn, tokenSto
     isRefreshing = true;
     refreshTokenSubject.next(null);
 
-    const refreshToken = tokenStorage.getRefreshToken();
-
-    if (refreshToken) {
-      return authService.refreshToken(refreshToken).pipe(
-        switchMap((response: any) => {
-          isRefreshing = false;
-          // Note: authService.refreshToken already saves the new tokens via its tap()
-          refreshTokenSubject.next(response.token);
-          return next(addTokenHeader(request, response.token));
-        }),
-        catchError((err) => {
-          isRefreshing = false;
-          tokenStorage.clear();
-          router.navigate(['/login']);
-          return throwError(() => err);
-        })
-      );
-    } else {
-      isRefreshing = false;
-      tokenStorage.clear();
-      router.navigate(['/login']);
-      return throwError(() => new Error('No refresh token available'));
-    }
+    // For cookie flow, refresh token is in HttpOnly cookie
+    // Call refresh without body, backend will read from cookie
+    return authService.refreshToken().pipe(
+      switchMap((response: any) => {
+        isRefreshing = false;
+        // Note: authService.refreshToken updates cookies via backend
+        // For legacy compatibility, if token exists in response, use it
+        const token = response?.token || null;
+        refreshTokenSubject.next(token);
+        return token ? next(addTokenHeader(request, token)) : next(request);
+      }),
+      catchError((err) => {
+        isRefreshing = false;
+        tokenStorage.clear();
+        router.navigate(['/login']);
+        return throwError(() => err);
+      })
+    );
   } else {
     return refreshTokenSubject.pipe(
       filter(token => token !== null),
       take(1),
-      switchMap((jwt) => {
-        return next(addTokenHeader(request, jwt));
+      switchMap((token) => {
+        return token ? next(addTokenHeader(request, token)) : next(request);
       })
     );
   }

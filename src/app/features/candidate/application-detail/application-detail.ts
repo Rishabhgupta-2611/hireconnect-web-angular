@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { NgIf, DatePipe } from '@angular/common';
 import { Application } from '../../../core/services/application';
 import { ApplicationResponse, ApplicationStatus } from '../../../core/models/application.model';
+import { getResumeUrl } from '../../../core/utils/resume-url';
 
 @Component({
   selector: 'app-application-detail',
@@ -59,6 +60,33 @@ export class ApplicationDetail implements OnInit {
         this.isWithdrawing = false;
       }
     });
+  }
+
+  isStatusReached(stage: string): boolean {
+    const pipeline = ['APPLIED', 'SHORTLISTED', 'INTERVIEW_SCHEDULED', 'OFFERED'];
+    if (!this.application) return false;
+    const currentIndex = pipeline.indexOf(this.application.status);
+    const stageIndex = pipeline.indexOf(stage);
+    if (currentIndex === -1 || stageIndex === -1) {
+      // For terminal states like REJECTED/WITHDRAWN, show up to where they got
+      if (this.application.status === 'REJECTED' || this.application.status === 'WITHDRAWN') {
+        // Determine from updatedAt context, but simplify: just show APPLIED as reached
+        return stage === 'APPLIED';
+      }
+      return false;
+    }
+    return stageIndex <= currentIndex;
+  }
+
+  getResumeDisplayUrl(url: string | undefined): string {
+    return getResumeUrl(url);
+  }
+
+  viewResume(url: string | undefined): void {
+    const resolved = getResumeUrl(url);
+    if (resolved) {
+      window.open(resolved, '_blank');
+    }
   }
 
   getStatusClass(status: string): string {

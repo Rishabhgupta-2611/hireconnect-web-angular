@@ -27,8 +27,41 @@ export class Application {
     return this.api.get<ApplicationResponse[]>(`/applications/job/${jobId}`);
   }
 
+  getApplicationsByJobAndStatus(jobId: number, status: ApplicationStatus): Observable<ApplicationResponse[]> {
+    return this.api.get<ApplicationResponse[]>(`/applications/job/${jobId}`, {
+      params: { status }
+    });
+  }
+
   updateApplicationStatus(id: string, status: ApplicationStatus): Observable<ApplicationResponse> {
     const payload: StatusUpdateRequest = { status };
     return this.api.patch<ApplicationResponse>(`/applications/${id}/status`, payload);
+  }
+
+  getMyRecruiterApplications(): Observable<ApplicationResponse[]> {
+    return this.api.get<ApplicationResponse[]>('/applications/recruiter/me');
+  }
+
+  getMyRecruiterApplicationsByStatus(status: ApplicationStatus): Observable<ApplicationResponse[]> {
+    return this.api.get<ApplicationResponse[]>('/applications/recruiter/me', {
+      params: { status }
+    });
+  }
+
+  // Admin methods
+  getAllApplications(): Observable<ApplicationResponse[]> {
+    return this.api.get<ApplicationResponse[]>('/applications');
+  }
+
+  getApplicationsByCandidate(candidateId: string): Observable<ApplicationResponse[]> {
+    return this.api.get<ApplicationResponse[]>(`/applications/candidate/${candidateId}`);
+  }
+
+  getApplicationsByStatus(status: ApplicationStatus): Observable<ApplicationResponse[]> {
+    return this.api.get<ApplicationResponse[]>(`/applications/status/${status}`);
+  }
+
+  countByJob(jobId: number): Observable<number> {
+    return this.api.get<number>(`/applications/job/${jobId}/count`);
   }
 }

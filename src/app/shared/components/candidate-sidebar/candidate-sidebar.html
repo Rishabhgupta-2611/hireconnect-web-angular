@@ -1,35 +1,86 @@
-<div class="d-flex flex-column h-100 p-3 bg-light shadow-sm min-vh-100">
-  <div class="mb-4 d-flex align-items-center px-2">
-    <i class="bi bi-person-circle fs-3 text-primary me-2"></i>
-    <span class="fs-5 fw-bold text-dark">Candidate Panel</span>
+<!-- Candidate Sidebar -->
+<aside class="hc-sidebar hc-sidebar-light">
+
+  <!-- Header -->
+  <div class="sidebar-header">
+    <div class="sidebar-icon">
+      <i class="bi bi-person-circle"></i>
+    </div>
+    <div>
+      <div class="sidebar-title">Candidate</div>
+      <div class="sidebar-subtitle">Job Seeker Portal</div>
+    </div>
   </div>
 
-  <ul class="nav nav-pills flex-column mb-auto">
+  <!-- Nav -->
+  <span class="nav-label">Menu</span>
+  <ul class="nav flex-column">
     <li class="nav-item">
-      <a routerLink="/candidate/dashboard" routerLinkActive="active" class="nav-link text-dark fw-medium d-flex align-items-center py-3 mb-1 rounded">
-        <i class="bi bi-grid-1x2 me-3 fs-5 text-secondary"></i> Dashboard
+      <a routerLink="/candidate/dashboard" routerLinkActive="active"
+         class="nav-link" aria-label="Dashboard">
+        <i class="bi bi-grid-1x2-fill"></i>
+        Dashboard
       </a>
     </li>
     <li class="nav-item">
-      <a routerLink="/candidate/profile" routerLinkActive="active" class="nav-link text-dark fw-medium d-flex align-items-center py-3 mb-1 rounded">
-        <i class="bi bi-person-lines-fill me-3 fs-5 text-secondary"></i> My Profile
+      <a routerLink="/candidate/profile" routerLinkActive="active"
+         class="nav-link" aria-label="My Profile">
+        <i class="bi bi-person-lines-fill"></i>
+        My Profile
       </a>
     </li>
     <li class="nav-item">
-      <a routerLink="/candidate/applications" routerLinkActive="active" class="nav-link text-dark fw-medium d-flex align-items-center py-3 mb-1 rounded">
-        <i class="bi bi-file-earmark-text me-3 fs-5 text-secondary"></i> Applications
+      <a routerLink="/candidate/applications" routerLinkActive="active"
+         class="nav-link" aria-label="Applications">
+        <i class="bi bi-file-earmark-text-fill"></i>
+        Applications
       </a>
     </li>
     <li class="nav-item">
-      <a routerLink="/candidate/interviews" routerLinkActive="active" class="nav-link text-dark fw-medium d-flex align-items-center py-3 mb-1 rounded">
-        <i class="bi bi-calendar-event me-3 fs-5 text-secondary"></i> Interviews
-      </a>
-    </li>
-    <li class="nav-item">
-      <a routerLink="/candidate/notifications" routerLinkActive="active" class="nav-link text-dark fw-medium d-flex align-items-center justify-content-between py-3 mb-1 rounded">
-        <div><i class="bi bi-bell me-3 fs-5 text-secondary"></i> Notifications</div>
-        <span *ngIf="unreadCount > 0" class="badge bg-danger rounded-pill">{{ unreadCount }}</span>
+      <a routerLink="/candidate/interviews" routerLinkActive="active"
+         class="nav-link" aria-label="Interviews">
+        <i class="bi bi-calendar-check-fill"></i>
+        Interviews
       </a>
     </li>
   </ul>
-</div>
+
+  <span class="nav-label mt-2">Comms</span>
+  <ul class="nav flex-column">
+    <li class="nav-item">
+      <a routerLink="/candidate/messages" routerLinkActive="active"
+         class="nav-link" aria-label="Messages">
+        <i class="bi bi-chat-dots-fill"></i>
+        Messages
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/candidate/notifications" routerLinkActive="active"
+         class="nav-link" aria-label="Notifications">
+        <i class="bi bi-bell-fill"></i>
+        Notifications
+        <span *ngIf="unreadCount > 0" class="nav-badge bg-danger text-white ms-auto">
+          {{ unreadCount > 9 ? '9+' : unreadCount }}
+        </span>
+      </a>
+    </li>
+  </ul>
+
+  <span class="nav-label mt-2">Explore</span>
+  <ul class="nav flex-column">
+    <li class="nav-item">
+      <a routerLink="/jobs" routerLinkActive="active"
+         class="nav-link" aria-label="Browse Jobs">
+        <i class="bi bi-search"></i>
+        Browse Jobs
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/candidate/saved-jobs" routerLinkActive="active"
+         class="nav-link" aria-label="Saved Jobs">
+        <i class="bi bi-bookmark-fill"></i>
+        Saved Jobs
+      </a>
+    </li>
+  </ul>
+</aside>

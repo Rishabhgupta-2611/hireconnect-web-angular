@@ -23,11 +23,15 @@ export class Register {
     role: ['CANDIDATE', Validators.required]
   });
 
+  submitted: boolean = false;
   errorMessage: string = '';
   successMessage: string = '';
   isSubmitting: boolean = false;
 
   onSubmit() {
+    this.submitted = true;
+    // Mark all controls as touched so validation messages appear
+    Object.values(this.registerForm.controls).forEach(control => control.markAsTouched());
     if (this.registerForm.invalid) return;
 
     this.isSubmitting = true;

@@ -4,68 +4,87 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class TokenStorage {
-  private readonly TOKEN_KEY = 'auth_token';
-  private readonly REFRESH_TOKEN_KEY = 'refresh_token';
   private readonly ROLE_KEY = 'user_role';
   private readonly EMAIL_KEY = 'user_email';
+  private readonly USER_ID_KEY = 'user_id';
+
+  // JWT tokens are now stored in HttpOnly cookies by the backend
+  // These methods are kept for backward compatibility but should not be used
+  // saveToken(token: string): void {
+  //   // No-op - tokens are stored in HttpOnly cookies
+  //   console.warn('Token storage via localStorage is deprecated. Using HttpOnly cookies instead.');
+  // }
+
+  // getToken(): string | null {
+  //   // No-op - tokens are stored in HttpOnly cookies
+  //   return null;
+  // }
 
   saveToken(token: string): void {
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.setItem(this.TOKEN_KEY, token);
-  }
+  localStorage.setItem('auth_token', token); // ✅ actually save it
+}
 
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
-  }
+  return localStorage.getItem('auth_token'); // ✅ actually read it
+}
 
   removeToken(): void {
-    localStorage.removeItem(this.TOKEN_KEY);
+    // No-op - tokens are stored in HttpOnly cookies
   }
 
   saveRefreshToken(token: string): void {
-    localStorage.removeItem(this.REFRESH_TOKEN_KEY);
-    localStorage.setItem(this.REFRESH_TOKEN_KEY, token);
+    // No-op - tokens are stored in HttpOnly cookies
+    console.warn('Refresh token storage via localStorage is deprecated. Using HttpOnly cookies instead.');
   }
 
   getRefreshToken(): string | null {
-    return localStorage.getItem(this.REFRESH_TOKEN_KEY);
+    // No-op - tokens are stored in HttpOnly cookies
+    return null;
   }
 
   removeRefreshToken(): void {
-    localStorage.removeItem(this.REFRESH_TOKEN_KEY);
+    // No-op - tokens are stored in HttpOnly cookies
   }
 
-  saveUser(role: string, email: string): void {
+  saveUser(role: string, email: string, userId?: string): void {
     localStorage.setItem(this.ROLE_KEY, role);
     localStorage.setItem(this.EMAIL_KEY, email);
-  }
-
-  clear(): void {
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.REFRESH_TOKEN_KEY);
-    localStorage.removeItem(this.ROLE_KEY);
-    localStorage.removeItem(this.EMAIL_KEY);
-  }
-
-  decodeTokenSafely(): any {
-    const token = this.getToken();
-    if (!token) return null;
-    try {
-      const payload = token.split('.')[1];
-      const decoded = atob(payload);
-      return JSON.parse(decoded);
-    } catch (e) {
-      return null;
+    if (userId) {
+      localStorage.setItem(this.USER_ID_KEY, userId);
     }
   }
 
+  clear(): void {
+  localStorage.removeItem('auth_token');  // ✅ add this
+  localStorage.removeItem(this.ROLE_KEY);
+  localStorage.removeItem(this.EMAIL_KEY);
+  localStorage.removeItem(this.USER_ID_KEY);
+}
+
+  // clear(): void {
+  //   // Only clear user state, JWT tokens are stored in HttpOnly cookies
+  //   localStorage.removeItem(this.ROLE_KEY);
+  //   localStorage.removeItem(this.EMAIL_KEY);
+  //   localStorage.removeItem(this.USER_ID_KEY);
+  // }
+
+  decodeTokenSafely(): any {
+    // No-op - tokens are stored in HttpOnly cookies and not accessible from JavaScript
+    return null;
+  }
+
   getRole(): string | null {
-    const decoded = this.decodeTokenSafely();
-    return (decoded ? decoded.role : null) || localStorage.getItem(this.ROLE_KEY);
+    // Get role from localStorage (set by validate endpoint or login response)
+    return localStorage.getItem(this.ROLE_KEY);
   }
 
   getEmail(): string | null {
-    const decoded = this.decodeTokenSafely();
-    return (decoded ? (decoded.sub || decoded.email) : null) || localStorage.getItem(this.EMAIL_KEY);
+    // Get email from localStorage (set by validate endpoint or login response)
+    return localStorage.getItem(this.EMAIL_KEY);
+  }
+
+  getUserId(): string | null {
+    // Get userId from localStorage (set by validate endpoint or login response)
+    return localStorage.getItem(this.USER_ID_KEY);
   }
 }

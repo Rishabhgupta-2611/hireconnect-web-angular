@@ -1,45 +1,105 @@
-<div class="d-flex flex-column h-100 p-3 bg-dark shadow-sm min-vh-100 text-white">
-  <div class="mb-4 d-flex align-items-center px-2">
-    <i class="bi bi-shield-lock fs-3 text-info me-2"></i>
-    <span class="fs-5 fw-bold">Admin Portal</span>
+<!-- Admin Sidebar -->
+<aside class="hc-sidebar hc-sidebar-dark">
+
+  <!-- Header -->
+  <div class="sidebar-header">
+    <div class="sidebar-icon">
+      <i class="bi bi-shield-lock-fill"></i>
+    </div>
+    <div>
+      <div class="sidebar-title">Admin</div>
+      <div class="sidebar-subtitle">Platform Control</div>
+    </div>
   </div>
 
-  <ul class="nav nav-pills flex-column mb-auto">
+  <!-- Overview -->
+  <span class="nav-label">Overview</span>
+  <ul class="nav flex-column">
     <li class="nav-item">
-      <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
-        <i class="bi bi-speedometer2 me-3 fs-5"></i> Dashboard
-      </a>
-    </li>
-    <li class="nav-item">
-      <a routerLink="/admin/users" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
-        <i class="bi bi-people me-3 fs-5"></i> Manage Users
-      </a>
-    </li>
-    <li class="nav-item">
-      <a routerLink="/admin/jobs" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
-        <i class="bi bi-briefcase me-3 fs-5"></i> Manage Jobs
-      </a>
-    </li>
-    <li class="nav-item">
-      <a routerLink="/admin/analytics" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
-        <i class="bi bi-graph-up me-3 fs-5"></i> Analytics
-      </a>
-    </li>
-    <li class="nav-item">
-      <a routerLink="/admin/subscriptions" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
-        <i class="bi bi-credit-card me-3 fs-5"></i> Subscriptions
-      </a>
-    </li>
-    <li class="nav-item">
-      <a routerLink="/admin/invoices" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center py-3 mb-1 rounded">
-        <i class="bi bi-receipt me-3 fs-5"></i> Invoices
-      </a>
-    </li>
-    <li class="nav-item">
-      <a routerLink="/admin/notifications" routerLinkActive="active" class="nav-link text-white fw-medium d-flex align-items-center justify-content-between py-3 mb-1 rounded">
-        <div><i class="bi bi-bell me-3 fs-5"></i> Notifications</div>
-        <span *ngIf="unreadCount > 0" class="badge bg-danger rounded-pill">{{ unreadCount }}</span>
+      <a routerLink="/admin/dashboard" routerLinkActive="active"
+         class="nav-link" aria-label="Dashboard">
+        <i class="bi bi-speedometer2"></i>
+        Dashboard
       </a>
     </li>
   </ul>
-</div>
+
+  <!-- Platform Management -->
+  <span class="nav-label mt-2">Platform</span>
+  <ul class="nav flex-column">
+    <li class="nav-item">
+      <a routerLink="/admin/users" routerLinkActive="active"
+         class="nav-link" aria-label="Manage Users">
+        <i class="bi bi-people-fill"></i>
+        Manage Users
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/admin/jobs" routerLinkActive="active"
+         class="nav-link" aria-label="Manage Jobs">
+        <i class="bi bi-briefcase-fill"></i>
+        Manage Jobs
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/admin/applications" routerLinkActive="active"
+         class="nav-link" aria-label="Applications">
+        <i class="bi bi-file-earmark-text-fill"></i>
+        Applications
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/admin/interviews" routerLinkActive="active"
+         class="nav-link" aria-label="Interviews">
+        <i class="bi bi-calendar-check-fill"></i>
+        Interviews
+      </a>
+    </li>
+  </ul>
+
+  <!-- Insights -->
+  <span class="nav-label mt-2">Insights</span>
+  <ul class="nav flex-column">
+    <li class="nav-item">
+      <a routerLink="/admin/analytics" routerLinkActive="active"
+         class="nav-link" aria-label="Analytics">
+        <i class="bi bi-graph-up-arrow"></i>
+        Analytics
+      </a>
+    </li>
+  </ul>
+
+  <!-- Billing -->
+  <span class="nav-label mt-2">Billing</span>
+  <ul class="nav flex-column">
+    <li class="nav-item">
+      <a routerLink="/admin/subscriptions" routerLinkActive="active"
+         class="nav-link" aria-label="Subscriptions">
+        <i class="bi bi-credit-card-2-front-fill"></i>
+        Subscriptions
+      </a>
+    </li>
+    <li class="nav-item">
+      <a routerLink="/admin/invoices" routerLinkActive="active"
+         class="nav-link" aria-label="Invoices">
+        <i class="bi bi-receipt"></i>
+        Invoices
+      </a>
+    </li>
+  </ul>
+
+  <!-- Comms -->
+  <span class="nav-label mt-2">Comms</span>
+  <ul class="nav flex-column">
+    <li class="nav-item">
+      <a routerLink="/admin/notifications" routerLinkActive="active"
+         class="nav-link" aria-label="Notifications">
+        <i class="bi bi-bell-fill"></i>
+        Notifications
+        <span *ngIf="unreadCount > 0" class="nav-badge bg-danger text-white ms-auto">
+          {{ unreadCount > 9 ? '9+' : unreadCount }}
+        </span>
+      </a>
+    </li>
+  </ul>
+</aside>

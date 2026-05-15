@@ -1,34 +1,76 @@
+import { RecruiterProfileResponse } from './recruiter.model';
+
 export interface AddressDto {
-  street?: string;
-  city?: string;
-  state?: string;
-  country?: string;
-  zipCode?: string;
+  houseNo: string;
+  street: string;
+  city: string;
+  state: string;
+  pincode: string;
 }
 
 export interface CandidateProfileResponse {
-  profileId?: string;
-  userId?: string;
-  role?: string;
+  profileId: string;
+  userId: string;
+  role: string;
   fullName: string;
   email: string;
   mobile: string;
   location?: string;
   bio?: string;
-  skills?: string[];
-  experience?: number;
+  skills: string[];
+  experience: number;
   resumeUrl?: string;
   resumeName?: string;
-  addresses?: AddressDto[];
-  active?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
+  addresses: AddressDto[];
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CandidateProfileRequest {
+  fullName: string;
+  email: string;
+  mobile: string;
+  location?: string;
+  bio?: string;
+  skills: string[];
+  experience: number;
+  addresses: AddressDto[];
 }
 
 export interface ProfileEnvelopeResponse {
   role: string;
   candidateProfile?: CandidateProfileResponse;
-  recruiterProfile?: any;
+  recruiterProfile?: RecruiterProfileResponse;
+}
+
+export interface ResumeUploadResponse {
+  resumeUrl: string;
+  resumeName: string;
+}
+
+export interface ResumeParseResponse {
+  fullName: string;
+  email: string;
+  phone: string;
+  skills: string[];
+  experience: string[];
+}
+
+export interface SavedJobResponse {
+  savedJobId: string;
+  jobId: number;
+  jobTitle: string;
+  title: string;
+  companyName: string;
+  location: string;
+  type: string;
+  status: string;
+  skills: string[];
+  experienceRequired: number;
+  minSalary: number;   
+  maxSalary: number;   
+  savedAt: string;
 }
 
 export interface ApplicationResponse {

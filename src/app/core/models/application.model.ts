@@ -8,9 +8,9 @@ export enum ApplicationStatus {
 }
 
 export interface ApplicationRequest {
-  jobId: number;
+  jobId: number; // TypeScript number maps to Java Long
   coverLetter?: string;
-  resumeUrl: string;
+  resumeUrl?: string; // Optional — auto-filled from profile if not provided
 }
 
 export interface StatusUpdateRequest {
@@ -19,7 +19,7 @@ export interface StatusUpdateRequest {
 
 export interface ApplicationResponse {
   applicationId: string;
-  jobId: number;
+  jobId: number; // TypeScript number maps to Java Long
   candidateId: string;
   recruiterId: string;
   appliedAt: string;
@@ -27,5 +27,6 @@ export interface ApplicationResponse {
   status: ApplicationStatus;
   coverLetter?: string;
   resumeUrl: string;
+  jobTitle?: string; // Enriched by backend if available
 }
 
