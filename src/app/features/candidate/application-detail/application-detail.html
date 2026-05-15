@@ -1,0 +1,141 @@
+<!-- Candidate Application Detail -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-file-earmark-text-fill me-2 text-primary"></i>Application Details
+    </h1>
+    <p class="page-subtitle">View your application status and details</p>
+  </div>
+  <a routerLink="/candidate/applications" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status"></div>
+  <span class="loading-text">Loading application...</span>
+</div>
+
+<!-- Error -->
+<div *ngIf="errorMessage" class="alert alert-danger">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+</div>
+
+<div *ngIf="!isLoading && application">
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="fw-700 mb-0">
+        <i class="bi bi-info-circle me-2 text-primary"></i>Application Info
+      </h5>
+    </div>
+    <div class="card-body">
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <div class="text-muted text-xs fw-600 text-uppercase mb-1">Job Title</div>
+          <p class="fw-600 mb-0"><a [routerLink]="['/jobs', application.jobId]" class="text-decoration-none">{{ application.jobTitle || 'Job #' + application.jobId }}</a></p>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted text-xs fw-600 text-uppercase mb-1">Current Status</div>
+          <p class="mb-0"><span class="badge fs-6 {{ getStatusClass(application.status) }}">{{ application.status }}</span></p>
+        </div>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <div class="text-muted text-xs fw-600 text-uppercase mb-1">Applied On</div>
+          <p class="fw-500 mb-0">{{ application.appliedAt | date:'medium' }}</p>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted text-xs fw-600 text-uppercase mb-1">Last Updated</div>
+          <p class="fw-500 mb-0">{{ application.updatedAt | date:'medium' }}</p>
+        </div>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <div class="text-muted text-xs fw-600 text-uppercase mb-1">Resume</div>
+          <p class="mb-0">
+            <button *ngIf="application.resumeUrl" type="button" class="btn btn-sm btn-outline-primary" (click)="viewResume(application.resumeUrl)">
+              <i class="bi bi-eye me-1"></i>View Submitted Resume
+            </button>
+            <span *ngIf="!application.resumeUrl" class="text-muted fst-italic">No resume attached</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cover Letter Section -->
+  <div *ngIf="application.coverLetter" class="card mb-4">
+    <div class="card-header">
+      <h5 class="fw-700 mb-0">
+        <i class="bi bi-envelope-paper me-2 text-info"></i>Cover Letter
+      </h5>
+    </div>
+    <div class="card-body">
+      <div class="p-3 rounded" style="background:#f8fafc;white-space:pre-wrap;">{{ application.coverLetter }}</div>
+    </div>
+  </div>
+
+  <!-- Status Timeline -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="fw-700 mb-0">
+        <i class="bi bi-diagram-3 me-2 text-warning"></i>Application Pipeline
+      </h5>
+    </div>
+    <div class="card-body">
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="badge fs-6 p-2"
+              [class.bg-success]="isStatusReached('APPLIED')"
+              [class.bg-light]="!isStatusReached('APPLIED')"
+              [class.text-dark]="!isStatusReached('APPLIED')"
+              [class.border]="!isStatusReached('APPLIED')">
+          <i class="bi bi-check-circle me-1" *ngIf="isStatusReached('APPLIED')"></i>
+          Applied
+        </span>
+        <i class="bi bi-chevron-right text-muted"></i>
+        <span class="badge fs-6 p-2"
+              [class.bg-info]="isStatusReached('SHORTLISTED')"
+              [class.text-dark]="true"
+              [class.bg-light]="!isStatusReached('SHORTLISTED')"
+              [class.border]="!isStatusReached('SHORTLISTED')">
+          <i class="bi bi-check-circle me-1" *ngIf="isStatusReached('SHORTLISTED')"></i>
+          Shortlisted
+        </span>
+        <i class="bi bi-chevron-right text-muted"></i>
+        <span class="badge fs-6 p-2"
+              [class.bg-primary]="isStatusReached('INTERVIEW_SCHEDULED')"
+              [class.bg-light]="!isStatusReached('INTERVIEW_SCHEDULED')"
+              [class.text-dark]="!isStatusReached('INTERVIEW_SCHEDULED')"
+              [class.border]="!isStatusReached('INTERVIEW_SCHEDULED')">
+          <i class="bi bi-check-circle me-1" *ngIf="isStatusReached('INTERVIEW_SCHEDULED')"></i>
+          Interview
+        </span>
+        <i class="bi bi-chevron-right text-muted"></i>
+        <span class="badge fs-6 p-2"
+              [class.bg-success]="application.status === 'OFFERED'"
+              [class.bg-danger]="application.status === 'REJECTED'"
+              [class.bg-dark]="application.status === 'WITHDRAWN'"
+              [class.bg-light]="application.status !== 'OFFERED' && application.status !== 'REJECTED' && application.status !== 'WITHDRAWN'"
+              [class.text-dark]="application.status !== 'OFFERED' && application.status !== 'REJECTED' && application.status !== 'WITHDRAWN'"
+              [class.border]="application.status !== 'OFFERED' && application.status !== 'REJECTED' && application.status !== 'WITHDRAWN'">
+          {{ application.status === 'OFFERED' ? 'Offered ✓' : application.status === 'REJECTED' ? 'Rejected ✗' : application.status === 'WITHDRAWN' ? 'Withdrawn' : 'Decision' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Withdraw Action -->
+  <div *ngIf="application.status !== ApplicationStatus.OFFERED && application.status !== ApplicationStatus.REJECTED && application.status !== ApplicationStatus.WITHDRAWN"
+       class="card">
+    <div class="card-body">
+      <button class="btn btn-danger" (click)="withdraw()" [disabled]="isWithdrawing">
+        <i class="bi bi-x-circle me-1"></i>
+        {{ isWithdrawing ? 'Withdrawing...' : 'Withdraw Application' }}
+      </button>
+      <div class="form-text mt-2 text-muted">Withdrawing an application cannot be undone.</div>
+    </div>
+  </div>
+</div>

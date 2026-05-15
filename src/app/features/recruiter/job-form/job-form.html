@@ -1,0 +1,93 @@
+<!-- Recruiter Job Form -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-pencil-square me-2 text-primary"></i>{{ isEditMode ? 'Edit Job' : 'Post New Job' }}
+    </h1>
+    <p class="page-subtitle">{{ isEditMode ? 'Update job details below' : 'Fill in the details to publish a new opening' }}</p>
+  </div>
+  <a routerLink="/recruiter/jobs" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Cancel
+  </a>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status"></div>
+  <span class="loading-text">Loading job data...</span>
+</div>
+
+<!-- Error -->
+<div *ngIf="errorMessage" class="alert alert-danger">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+</div>
+
+<div *ngIf="!isLoading" class="card">
+  <div class="card-body">
+    <form [formGroup]="jobForm" (ngSubmit)="onSubmit()">
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Job Title <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="title" placeholder="e.g. Senior Software Engineer">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Company</label>
+          <input type="text" class="form-control" formControlName="company" placeholder="e.g. HireConnect Labs (optional)">
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Location <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="location" placeholder="e.g. Bangalore, India or Remote">
+        </div>
+        <div class="col-md-6"></div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Job Type <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="type">
+            <option *ngFor="let t of jobTypes" [value]="t">{{ t }}</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Category <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="category" placeholder="e.g. TECHNOLOGY, DESIGN">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Experience Required (Years) <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" formControlName="experienceRequired" min="0">
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Minimum Salary (INR) <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" formControlName="salaryMin" placeholder="e.g. 500000">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Maximum Salary (INR) <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" formControlName="salaryMax" placeholder="e.g. 1000000">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Required Skills <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="skills" placeholder="e.g. Java, Angular, Spring Boot (comma separated)">
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label">Job Description <span class="text-danger">*</span></label>
+        <textarea class="form-control" formControlName="description" rows="6" placeholder="Provide detailed responsibilities, requirements, and benefits..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary px-4 fw-600" [disabled]="jobForm.invalid || isSaving">
+        <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-2"></span>
+        <i *ngIf="!isSaving" class="bi bi-send me-1"></i>
+        {{ isSaving ? 'Saving...' : (isEditMode ? 'Update Job' : 'Publish Job') }}
+      </button>
+    </form>
+  </div>
+</div>

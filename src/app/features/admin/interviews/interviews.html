@@ -1,0 +1,174 @@
+<!-- Admin Interviews -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-calendar-event me-2 text-success"></i>Interview Management
+    </h1>
+    <p class="page-subtitle">Monitor all interviews across the platform</p>
+  </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-2">
+    <div class="card stat-card-bordered border-primary h-100">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#1e293b;">{{ totalCount }}</div>
+        <div class="stat-label text-muted">Total</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-2">
+    <div class="card stat-card-bordered border-info h-100">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#0284c7;">{{ scheduledCount }}</div>
+        <div class="stat-label text-muted">Scheduled</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-2">
+    <div class="card stat-card-bordered border-success h-100">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#059669;">{{ confirmedCount }}</div>
+        <div class="stat-label text-muted">Confirmed</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-2">
+    <div class="card stat-card-bordered border-warning h-100">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#d97706;">{{ rescheduledCount }}</div>
+        <div class="stat-label text-muted">Rescheduled</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-2">
+    <div class="card stat-card-bordered h-100" style="border-left-color:#1e293b !important;">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#1e293b;">{{ completedCount }}</div>
+        <div class="stat-label text-muted">Completed</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-2">
+    <div class="card stat-card-bordered border-danger h-100">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#991b1b;">{{ cancelledCount }}</div>
+        <div class="stat-label text-muted">Cancelled</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Filter by Status</label>
+        <select class="form-select" [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()">
+          <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Start Date</label>
+        <input type="datetime-local" class="form-control" [(ngModel)]="startDate" (change)="onFilterChange()">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">End Date</label>
+        <input type="datetime-local" class="form-control" [(ngModel)]="endDate" (change)="onFilterChange()">
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-outline-secondary w-100" (click)="clearFilters()">
+          <i class="bi bi-x-lg me-1"></i>Clear Filters
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status"></div>
+  <span class="loading-text">Loading interviews...</span>
+</div>
+
+<!-- Error -->
+<div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+  <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+</div>
+
+<!-- Empty -->
+<div *ngIf="!isLoading && interviews.length === 0" class="card">
+  <div class="card-body empty-state">
+    <i class="bi bi-calendar-x empty-icon"></i>
+    <h5>No interviews found</h5>
+    <p>No interviews match your current filter criteria.</p>
+    <a routerLink="/admin/applications" class="btn btn-primary">
+      <i class="bi bi-file-earmark-text me-2"></i>View Applications
+    </a>
+  </div>
+</div>
+
+<!-- Table -->
+<div *ngIf="!isLoading && interviews.length > 0" class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-700" style="color:#1e293b;">
+      <i class="bi bi-table me-2 text-success"></i>
+      {{ interviews.length }} Interview{{ interviews.length !== 1 ? 's' : '' }}
+    </span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Recruiter</th>
+            <th>Scheduled</th>
+            <th>Mode</th>
+            <th>Status</th>
+            <th>Meeting / Location</th>
+            <th>Feedback</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let iv of interviews">
+            <td>
+              <span class="fw-600" [title]="userDisplay.getCandidateLabel(iv.candidateId)">{{ userDisplay.getCandidateLabel(iv.candidateId) }}</span>
+            </td>
+            <td>
+              <span class="fw-600" [title]="userDisplay.getRecruiterLabel(iv.recruiterId)">{{ userDisplay.getRecruiterLabel(iv.recruiterId) }}</span>
+            </td>
+            <td>
+              <div class="fw-600">{{ iv.scheduledAt | date:'MMM d, y' }}</div>
+              <div class="text-xs text-muted">{{ iv.scheduledAt | date:'h:mm a' }}</div>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="iv.mode === 'ONLINE' ? 'badge-online' : 'badge-onsite'">
+                {{ iv.mode }}
+              </span>
+            </td>
+            <td><span class="badge {{ getStatusClass(iv.status) }}">{{ iv.status }}</span></td>
+            <td>
+              <a *ngIf="iv.meetingLink" [href]="iv.meetingLink" target="_blank" class="btn btn-sm btn-outline-info">
+                <i class="bi bi-camera-video me-1"></i>Link
+              </a>
+              <span *ngIf="!iv.meetingLink && iv.location" class="text-muted text-sm">
+                <i class="bi bi-geo-alt me-1"></i>{{ iv.location }}
+              </span>
+              <span *ngIf="!iv.meetingLink && !iv.location" class="text-muted text-xs fst-italic">—</span>
+            </td>
+            <td>
+              <span *ngIf="iv.feedback" class="text-success text-sm" [title]="iv.feedback">
+                <i class="bi bi-chat-text me-1"></i>Yes
+              </span>
+              <span *ngIf="!iv.feedback" class="text-muted text-xs fst-italic">None</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,166 @@
+<!-- Admin Profile Detail -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-person-lines-fill me-2 text-primary"></i>Profile Details
+    </h1>
+    <p class="page-subtitle">Read-only view of user profile information</p>
+  </div>
+  <a routerLink="/admin/users" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Back to Users
+  </a>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status"></div>
+  <span class="loading-text">Loading profile...</span>
+</div>
+
+<!-- Error -->
+<div *ngIf="errorMessage" class="alert alert-danger">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+</div>
+
+<!-- Candidate Profile View -->
+<div *ngIf="!isLoading && candidateProfile">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="fw-700 mb-0">
+            <i class="bi bi-person-fill me-2 text-primary"></i>{{ candidateProfile.fullName }}
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-sm-4 text-muted fw-600">Email</div>
+            <div class="col-sm-8">{{ candidateProfile.email }}</div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-4 text-muted fw-600">Mobile</div>
+            <div class="col-sm-8">{{ candidateProfile.mobile || 'N/A' }}</div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-4 text-muted fw-600">Location</div>
+            <div class="col-sm-8">{{ candidateProfile.location || 'N/A' }}</div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-4 text-muted fw-600">Experience</div>
+            <div class="col-sm-8">{{ candidateProfile.experience }} Years</div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-4 text-muted fw-600">Bio</div>
+            <div class="col-sm-8">{{ candidateProfile.bio || 'No bio provided.' }}</div>
+          </div>
+
+          <hr class="section-divider">
+
+          <h6 class="fw-700 mb-3"><i class="bi bi-tools me-2 text-primary"></i>Skills</h6>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <span *ngFor="let skill of candidateProfile.skills" class="skill-tag">{{ skill }}</span>
+            <span *ngIf="!candidateProfile.skills.length" class="text-muted fst-italic">No skills listed.</span>
+          </div>
+
+          <h6 class="fw-700 mb-3"><i class="bi bi-geo-alt me-2 text-danger"></i>Addresses</h6>
+          <div *ngIf="candidateProfile.addresses.length">
+            <div *ngFor="let addr of candidateProfile.addresses" class="card mb-2" style="background:#f8fafc;">
+              <div class="card-body py-2 px-3">
+                <i class="bi bi-house me-2 text-muted"></i>
+                {{ addr.houseNo }}, {{ addr.street }}, {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}
+              </div>
+            </div>
+          </div>
+          <div *ngIf="!candidateProfile.addresses.length" class="text-muted fst-italic">No addresses found.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="fw-700 mb-0">
+            <i class="bi bi-file-earmark-text me-2 text-info"></i>Resume
+          </h5>
+        </div>
+        <div class="card-body">
+          <div *ngIf="candidateProfile.resumeUrl">
+            <p class="mb-2 text-truncate fw-500" title="{{ candidateProfile.resumeName }}">{{ candidateProfile.resumeName }}</p>
+            <button type="button" class="btn btn-primary w-100" (click)="viewResume(candidateProfile.resumeUrl)">
+              <i class="bi bi-eye me-2"></i>View Resume
+            </button>
+          </div>
+          <div *ngIf="!candidateProfile.resumeUrl" class="empty-state" style="padding:2rem;">
+            <i class="bi bi-file-earmark-x empty-icon" style="font-size:2.5rem;"></i>
+            <p class="mb-0">No resume uploaded.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recruiter Profile View -->
+<div *ngIf="!isLoading && recruiterProfile">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header d-flex align-items-center gap-2">
+          <h5 class="fw-700 mb-0">
+            <i class="bi bi-building me-2 text-info"></i>{{ recruiterProfile.fullName }}
+          </h5>
+          <span class="badge badge-online">Recruiter</span>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-sm-4 text-muted fw-600">Email</div>
+            <div class="col-sm-8">{{ recruiterProfile.email }}</div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-4 text-muted fw-600">Mobile</div>
+            <div class="col-sm-8">{{ recruiterProfile.mobile || 'N/A' }}</div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-4 text-muted fw-600">Created On</div>
+            <div class="col-sm-8">{{ recruiterProfile.createdAt | date:'medium' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="fw-700 mb-0">
+            <i class="bi bi-briefcase me-2 text-warning"></i>Company Details
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-sm-5 text-muted fw-600">Company</div>
+            <div class="col-sm-7 fw-600">{{ recruiterProfile.companyName || 'N/A' }}</div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-5 text-muted fw-600">Industry</div>
+            <div class="col-sm-7">{{ recruiterProfile.industry || 'N/A' }}</div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-5 text-muted fw-600">Size</div>
+            <div class="col-sm-7">{{ recruiterProfile.companySize || 'N/A' }}</div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-sm-5 text-muted fw-600">Location</div>
+            <div class="col-sm-7">{{ recruiterProfile.officeLocation || 'N/A' }}</div>
+          </div>
+          <div class="row">
+            <div class="col-sm-5 text-muted fw-600">Website</div>
+            <div class="col-sm-7">
+              <a *ngIf="recruiterProfile.website" [href]="recruiterProfile.website" target="_blank" class="text-primary">{{ recruiterProfile.website }}</a>
+              <span *ngIf="!recruiterProfile.website">N/A</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

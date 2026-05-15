@@ -1,0 +1,154 @@
+<div class="messages-container card shadow-sm border-0 mb-4 h-100">
+  <div class="card-header bg-white border-bottom pt-4 pb-3 px-4">
+    <h3 class="fw-bold mb-1">
+      <i class="bi bi-chat-left-text-fill me-2 text-primary"></i>Messages
+    </h3>
+    <p class="text-muted mb-0 small">Communicate regarding job applications</p>
+  </div>
+
+  <div class="card-body p-0 d-flex flex-column flex-md-row" style="min-height: 520px;">
+
+    <!-- Conversations List -->
+    <div class="conversations-sidebar col-12 col-md-4 border-end bg-light overflow-auto" style="max-height: 600px;">
+
+      <div *ngIf="isLoading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-muted small mt-2">Loading conversations…</p>
+      </div>
+
+      <div *ngIf="!isLoading && conversations.length === 0" class="text-center py-5 px-3">
+        <i class="bi bi-chat-dots fs-1 text-muted mb-3 d-block"></i>
+        <p class="text-muted mb-0">No conversations yet.</p>
+        <p class="text-muted small">Messages will appear here when you start chatting.</p>
+      </div>
+
+      <div class="list-group list-group-flush rounded-0">
+        <button *ngFor="let conv of conversations"
+                class="list-group-item list-group-item-action py-3 px-3 conversation-item"
+                [class.active]="selectedContactId === conv.contactId"
+                (click)="selectConversation(conv.contactId)">
+          <div class="d-flex align-items-start gap-3">
+            <!-- Avatar -->
+            <div class="avatar-circle flex-shrink-0"
+                 [class.avatar-active]="selectedContactId === conv.contactId">
+              {{ getInitials(conv.contactName) }}
+            </div>
+            <div class="flex-grow-1 min-width-0">
+              <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                <h6 class="mb-0 text-truncate fw-semibold contact-name" style="max-width: 140px;">
+                  {{ conv.contactName }}
+                </h6>
+                <small class="text-nowrap ms-2"
+                       [class.text-white-50]="selectedContactId === conv.contactId"
+                       [class.text-muted]="selectedContactId !== conv.contactId">
+                  {{ conv.latestDate | date:'shortTime' }}
+                </small>
+              </div>
+              <div *ngIf="conv.contactCompanyName && conv.contactRole === 'RECRUITER'"
+                   class="text-truncate small mb-1"
+                   [class.text-white-50]="selectedContactId === conv.contactId"
+                   [class.text-muted]="selectedContactId !== conv.contactId">
+                <i class="bi bi-building me-1"></i>{{ conv.contactCompanyName }}
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <p class="mb-0 text-truncate small"
+                   [class.text-white-75]="selectedContactId === conv.contactId"
+                   [class.text-muted]="selectedContactId !== conv.contactId"
+                   style="max-width: 160px;">
+                  {{ conv.latestMessage }}
+                </p>
+                <span *ngIf="conv.unreadCount > 0"
+                      class="badge bg-danger rounded-pill ms-2 flex-shrink-0">
+                  {{ conv.unreadCount }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Conversation -->
+    <div class="col-12 col-md-8 d-flex flex-column">
+
+      <div *ngIf="!selectedContactId" class="d-flex flex-column align-items-center justify-content-center h-100 text-muted bg-white p-5">
+        <i class="bi bi-chat-dots fs-1 mb-3 text-primary opacity-50"></i>
+        <h5 class="fw-semibold">Select a conversation</h5>
+        <p class="text-center small">Choose a conversation from the list to start messaging.</p>
+      </div>
+
+      <div *ngIf="selectedContactId" class="d-flex flex-column h-100 bg-white">
+
+        <!-- Chat Header -->
+        <div class="chat-header p-3 border-bottom bg-light d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <div class="avatar-circle avatar-sm">
+              {{ getInitials(selectedContactName) }}
+            </div>
+            <div>
+              <h6 class="mb-0 fw-bold">{{ selectedContactName }}</h6>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div class="messages-area flex-grow-1 p-4 overflow-auto" style="max-height: 450px;">
+
+          <div *ngIf="errorMessage" class="alert alert-danger alert-sm">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ errorMessage }}
+          </div>
+
+          <div *ngIf="activeConversation.length === 0 && !errorMessage" class="text-center py-5">
+            <i class="bi bi-send fs-2 text-muted mb-2 d-block"></i>
+            <p class="text-muted small">Send a message to start the conversation!</p>
+          </div>
+
+          <div *ngFor="let msg of activeConversation" class="d-flex flex-column mb-3">
+            <div [class.align-self-end]="msg.senderId === currentUser?.userId"
+                 [class.align-self-start]="msg.senderId !== currentUser?.userId"
+                 style="max-width: 75%;">
+
+              <!-- Sender label for incoming messages -->
+              <small *ngIf="msg.senderId !== currentUser?.userId" class="text-muted d-block mb-1 fw-semibold">
+                {{ getSenderDisplayName(msg) }}
+              </small>
+              <!-- "You" label for outgoing messages -->
+              <small *ngIf="msg.senderId === currentUser?.userId" class="text-primary d-block mb-1 fw-semibold text-end">
+                You
+              </small>
+
+              <div class="p-3 rounded-3 shadow-sm message-bubble"
+                   [class.bg-primary]="msg.senderId === currentUser?.userId"
+                   [class.text-white]="msg.senderId === currentUser?.userId"
+                   [class.bg-light]="msg.senderId !== currentUser?.userId">
+                {{ msg.content }}
+              </div>
+              <small class="text-muted mt-1 d-block" [class.text-end]="msg.senderId === currentUser?.userId">
+                {{ msg.createdAt | date:'shortTime' }}
+                <i *ngIf="msg.senderId === currentUser?.userId && msg.isRead" class="bi bi-check2-all text-primary ms-1"></i>
+                <i *ngIf="msg.senderId === currentUser?.userId && !msg.isRead" class="bi bi-check2 ms-1"></i>
+              </small>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Input Area -->
+        <div class="message-input p-3 border-top bg-light mt-auto">
+          <div class="input-group">
+            <textarea class="form-control" rows="2"
+                      placeholder="Type your message..."
+                      [(ngModel)]="newMessageContent"
+                      (keyup.enter)="sendMessage()"></textarea>
+            <button class="btn btn-primary px-4" type="button"
+                    (click)="sendMessage()"
+                    [disabled]="!newMessageContent.trim()">
+              <i class="bi bi-send-fill"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

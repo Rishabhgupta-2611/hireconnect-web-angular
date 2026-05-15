@@ -1,0 +1,152 @@
+<!-- Recruiter Dashboard -->
+
+<!-- Page Header -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-speedometer2 me-2 text-primary"></i>Recruiter Dashboard
+    </h1>
+    <p class="page-subtitle">Overview of your hiring pipeline</p>
+  </div>
+  <a routerLink="/recruiter/jobs/create" class="btn btn-primary">
+    <i class="bi bi-plus-circle-fill"></i> Post New Job
+  </a>
+</div>
+
+<!-- Error -->
+<div *ngIf="errorMessage" class="alert alert-danger mb-4">{{ errorMessage }}</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+  <span class="loading-text">Loading dashboard...</span>
+</div>
+
+<!-- KPI Stats -->
+<div *ngIf="!isLoading && summary" class="row g-4 mb-4">
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card-bordered border-primary h-100">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="stat-label text-muted fw-600">Active Jobs</span>
+          <div class="avatar-circle" style="background:#ede9fe;color:#4f46e5;width:42px;height:42px;font-size:1.1rem;">
+            <i class="bi bi-briefcase-fill"></i>
+          </div>
+        </div>
+        <div class="stat-value" style="font-size:2.2rem;color:#1e293b;">{{ summary.openJobs }}</div>
+        <a routerLink="/recruiter/jobs" class="text-sm text-primary text-decoration-none fw-600">
+          View jobs <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card-bordered border-info h-100">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="stat-label text-muted fw-600">Total Applications</span>
+          <div class="avatar-circle" style="background:#e0f2fe;color:#0284c7;width:42px;height:42px;font-size:1.1rem;">
+            <i class="bi bi-people-fill"></i>
+          </div>
+        </div>
+        <div class="stat-value" style="font-size:2.2rem;color:#1e293b;">{{ summary.totalApplications }}</div>
+        <a routerLink="/recruiter/applications" class="text-sm text-info text-decoration-none fw-600">
+          Review all <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card-bordered border-warning h-100">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="stat-label text-muted fw-600">Scheduled Interviews</span>
+          <div class="avatar-circle" style="background:#fef3c7;color:#d97706;width:42px;height:42px;font-size:1.1rem;">
+            <i class="bi bi-calendar-check-fill"></i>
+          </div>
+        </div>
+        <div class="stat-value" style="font-size:2.2rem;color:#1e293b;">{{ summary.interviewScheduledCount }}</div>
+        <a routerLink="/recruiter/interviews" class="text-sm text-warning text-decoration-none fw-600">
+          View schedule <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card-bordered border-success h-100">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="stat-label text-muted fw-600">Candidates Offered</span>
+          <div class="avatar-circle" style="background:#d1fae5;color:#059669;width:42px;height:42px;font-size:1.1rem;">
+            <i class="bi bi-trophy-fill"></i>
+          </div>
+        </div>
+        <div class="stat-value" style="font-size:2.2rem;color:#1e293b;">{{ summary.offeredCount }}</div>
+        <span class="text-sm text-muted fw-500">Successful hires</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Action Cards -->
+<div *ngIf="!isLoading">
+  <h5 class="fw-700 mb-3" style="color:#1e293b;">
+    <i class="bi bi-lightning-charge-fill text-warning me-2"></i>Quick Actions
+  </h5>
+
+  <div class="row g-4">
+    <div class="col-sm-6 col-xl-3">
+      <a routerLink="/recruiter/jobs" class="text-decoration-none">
+        <div class="card shortcut-card h-100">
+          <div class="card-body py-4">
+            <i class="bi bi-briefcase-fill shortcut-icon text-primary"></i>
+            <h6 class="fw-700 mb-1">Manage Listings</h6>
+            <p class="text-sm text-muted mb-0">Review and manage job postings</p>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <a routerLink="/recruiter/applications" class="text-decoration-none">
+        <div class="card shortcut-card h-100">
+          <div class="card-body py-4">
+            <i class="bi bi-people-fill shortcut-icon text-info"></i>
+            <h6 class="fw-700 mb-1">All Applications</h6>
+            <p class="text-sm text-muted mb-0">Shortlist, reject, or advance</p>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <a routerLink="/recruiter/interviews" class="text-decoration-none">
+        <div class="card shortcut-card h-100">
+          <div class="card-body py-4">
+            <i class="bi bi-calendar-check-fill shortcut-icon text-success"></i>
+            <h6 class="fw-700 mb-1">Interviews</h6>
+            <p class="text-sm text-muted mb-0">Schedule and track interviews</p>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <a routerLink="/recruiter/analytics" class="text-decoration-none">
+        <div class="card shortcut-card h-100">
+          <div class="card-body py-4">
+            <i class="bi bi-graph-up-arrow shortcut-icon text-warning"></i>
+            <h6 class="fw-700 mb-1">Analytics</h6>
+            <p class="text-sm text-muted mb-0">Hiring performance insights</p>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>

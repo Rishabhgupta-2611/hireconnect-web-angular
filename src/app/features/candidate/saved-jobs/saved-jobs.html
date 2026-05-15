@@ -1,0 +1,100 @@
+<!-- Candidate Saved Jobs -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-bookmark-fill me-2 text-warning"></i>Saved Jobs
+    </h1>
+    <p class="page-subtitle">Jobs you've bookmarked for later</p>
+  </div>
+  <button class="btn btn-outline-primary" (click)="loadSavedJobs()">
+    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+  </button>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+  <span class="loading-text">Loading your saved jobs...</span>
+</div>
+
+<!-- Alerts -->
+<div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+  <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+</div>
+<div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+  <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+  <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+</div>
+
+<!-- Empty State -->
+<div *ngIf="!isLoading && savedJobs.length === 0" class="card">
+  <div class="card-body empty-state">
+    <i class="bi bi-bookmark empty-icon"></i>
+    <h5>No Saved Jobs</h5>
+    <p>You haven't saved any jobs yet. Start exploring and save jobs that interest you!</p>
+    <a routerLink="/jobs" class="btn btn-primary">
+      <i class="bi bi-search me-2"></i>Browse Jobs
+    </a>
+  </div>
+</div>
+
+<!-- Job Cards -->
+<div *ngIf="!isLoading && savedJobs.length > 0" class="row g-4">
+  <div *ngFor="let job of savedJobs" class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h6 class="fw-700 mb-0" style="color:#1e293b;">{{ job.jobTitle || job.title }}</h6>
+          <button class="btn btn-sm btn-outline-danger" (click)="unsaveJob(job.jobId)"
+                  title="Remove from saved jobs">
+            <i class="bi bi-bookmark-fill"></i>
+          </button>
+        </div>
+
+        <p class="text-muted text-sm mb-2">{{ job.companyName }}</p>
+
+        <div class="mb-2 d-flex gap-2">
+          <span class="badge badge-applied">{{ job.type }}</span>
+          <span class="badge" [class.badge-open]="job.status === 'OPEN'"
+                              [class.badge-paused]="job.status === 'PAUSED'"
+                              [class.badge-closed]="job.status === 'CLOSED'">{{ job.status }}</span>
+        </div>
+
+        <div class="mb-2 text-sm text-muted">
+          <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ job.location }}
+        </div>
+
+        <div class="mb-2 text-sm text-muted">
+          <i class="bi bi-briefcase me-1"></i>{{ job.experienceRequired }} years experience
+        </div>
+
+        <div class="mb-3 text-sm text-muted">
+          <i class="bi bi-cash me-1"></i>{{ formatSalary(job.minSalary, job.maxSalary) }}
+        </div>
+
+        <div class="mb-3 d-flex flex-wrap gap-1">
+          <span *ngFor="let skill of job.skills.slice(0, 3)" class="skill-tag">{{ skill }}</span>
+          <span *ngIf="job.skills.length > 3" class="skill-tag" style="background:#f1f5f9;color:#475569;">
+            +{{ job.skills.length - 3 }} more
+          </span>
+        </div>
+
+        <div class="text-muted text-xs mb-3">
+          <i class="bi bi-clock me-1"></i>Saved on {{ formatDate(job.savedAt) }}
+        </div>
+
+        <div class="d-grid gap-2 mt-auto">
+          <a [routerLink]="['/jobs', job.jobId]" class="btn btn-primary">
+            <i class="bi bi-eye me-1"></i>View Details
+          </a>
+          <a [routerLink]="['/jobs', job.jobId, 'apply']" class="btn btn-outline-primary">
+            <i class="bi bi-send me-1"></i>Apply Now
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,226 @@
+<!-- Recruiter Interviews -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-calendar-event me-2 text-primary"></i>Manage Interviews
+    </h1>
+    <p class="page-subtitle">Schedule and manage candidate interviews</p>
+  </div>
+  <button class="btn btn-primary" (click)="toggleScheduleForm()" id="btn-toggle-schedule">
+    <i class="bi" [class.bi-plus-circle]="!showScheduleForm" [class.bi-chevron-up]="showScheduleForm"></i>
+    {{ showScheduleForm ? 'Hide Form' : 'Schedule New Interview' }}
+  </button>
+</div>
+
+<!-- Schedule Form -->
+<div *ngIf="showScheduleForm" class="card mb-4">
+  <div class="card-header">
+    <h5 class="fw-700 mb-0">
+      <i class="bi bi-calendar-plus me-2 text-primary"></i>Schedule New Interview
+    </h5>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="scheduleForm" (ngSubmit)="onSchedule()" class="row g-3">
+      <!-- Application selector (Issue 4 fix: dropdown instead of raw UUID) -->
+      <div class="col-md-6">
+        <label class="form-label">Application <span class="text-danger">*</span></label>
+        <select class="form-select" formControlName="applicationId" id="input-applicationId">
+          <option value="">— Select an application —</option>
+          <option *ngFor="let app of eligibleApplications" [value]="app.applicationId">
+            {{ getApplicationLabel(app) }}
+          </option>
+        </select>
+        <div class="form-text" *ngIf="selectedApplicationPreview">
+          <i class="bi bi-person-check text-success me-1"></i>{{ selectedApplicationPreview }}
+        </div>
+        <div class="form-text text-muted" *ngIf="isLoadingApplications">
+          <span class="spinner-border spinner-border-sm me-1" role="status"></span>Loading applications...
+        </div>
+        <div class="form-text text-muted" *ngIf="!isLoadingApplications && eligibleApplications.length === 0">
+          No eligible applications found. Review your applications first.
+        </div>
+      </div>
+
+      <!-- Date & Time (using separate pickers for consistency with reschedule — Issue 5) -->
+      <div class="col-md-3">
+        <label class="form-label">Date <span class="text-danger">*</span></label>
+        <input type="date" class="form-control" id="input-scheduleDate"
+               [min]="todayMin"
+               (change)="updateScheduledAt()"
+               [(ngModel)]="scheduleDate" [ngModelOptions]="{standalone: true}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Time <span class="text-danger">*</span></label>
+        <input type="time" class="form-control" id="input-scheduleTime"
+               (change)="updateScheduledAt()"
+               [(ngModel)]="scheduleTime" [ngModelOptions]="{standalone: true}">
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Mode <span class="text-danger">*</span></label>
+        <select class="form-select" formControlName="mode" id="input-mode">
+          <option [value]="InterviewMode.ONLINE">Online</option>
+          <option [value]="InterviewMode.IN_PERSON">In-Person</option>
+          <option [value]="InterviewMode.PHONE">Phone</option>
+        </select>
+      </div>
+      <div class="col-md-6" *ngIf="scheduleForm.value.mode === InterviewMode.ONLINE">
+        <label class="form-label">Meeting Link <span class="text-danger">*</span></label>
+        <input type="url" class="form-control" formControlName="meetingLink" placeholder="https://meet.google.com/..." id="input-meetingLink">
+      </div>
+      <div class="col-md-6" *ngIf="scheduleForm.value.mode === InterviewMode.IN_PERSON">
+        <label class="form-label">Location <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="location" placeholder="Office address..." id="input-location">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Notes</label>
+        <input type="text" class="form-control" formControlName="notes" placeholder="Additional notes (optional)" id="input-notes">
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4"
+                [disabled]="scheduleForm.invalid || isScheduling || !scheduleDate || !scheduleTime"
+                id="btn-submit-schedule">
+          <i class="bi bi-calendar-check me-1"></i>
+          {{ isScheduling ? 'Scheduling...' : 'Schedule Interview' }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="toggleScheduleForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Alerts -->
+<div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+  <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+</div>
+<div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show">
+  <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+  <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status"></div>
+  <span class="loading-text">Loading interviews...</span>
+</div>
+
+<!-- Empty -->
+<div *ngIf="!isLoading && interviews.length === 0" class="card">
+  <div class="card-body empty-state">
+    <i class="bi bi-calendar-x empty-icon"></i>
+    <h5>No interviews scheduled</h5>
+    <p>Schedule your first interview by clicking the button above, or review your applications.</p>
+    <a routerLink="/recruiter/applications" class="btn btn-primary">
+      <i class="bi bi-people-fill me-2"></i>View Applications
+    </a>
+  </div>
+</div>
+
+<!-- Interviews Table -->
+<div *ngIf="!isLoading && interviews.length > 0" class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-700" style="color:#1e293b;">
+      <i class="bi bi-calendar-event me-2 text-primary"></i>
+      {{ interviews.length }} Interview{{ interviews.length !== 1 ? 's' : '' }}
+    </span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0" id="interviewsTable">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Scheduled At</th>
+            <th>Mode</th>
+            <th>Status</th>
+            <th>Meeting</th>
+            <th>Notes</th>
+            <th>Feedback</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let iv of interviews">
+            <td>
+              <span class="fw-600" [title]="userDisplay.getCandidateLabel(iv.candidateId)">{{ userDisplay.getCandidateLabel(iv.candidateId) }}</span>
+            </td>
+            <td>
+              <div class="fw-600">{{ iv.scheduledAt | date:'MMM d, y' }}</div>
+              <div class="text-xs text-muted">{{ iv.scheduledAt | date:'h:mm a' }}</div>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="iv.mode === 'ONLINE' ? 'badge-online' : 'badge-onsite'">
+                <i class="bi" [ngClass]="iv.mode === 'ONLINE' ? 'bi-camera-video-fill' : 'bi-building'"></i>
+                {{ iv.mode }}
+              </span>
+            </td>
+            <td><span class="badge {{ getStatusClass(iv.status) }}">{{ iv.status }}</span></td>
+            <td>
+              <a *ngIf="iv.meetingLink" [href]="iv.meetingLink" target="_blank" class="btn btn-sm btn-outline-info">
+                <i class="bi bi-camera-video me-1"></i>Link
+              </a>
+              <span *ngIf="!iv.meetingLink && iv.location" class="text-muted text-sm">
+                <i class="bi bi-geo-alt me-1"></i>{{ iv.location }}
+              </span>
+              <span *ngIf="!iv.meetingLink && !iv.location" class="text-muted text-xs fst-italic">—</span>
+            </td>
+            <td>
+              <span *ngIf="iv.notes" class="text-muted text-sm" [title]="iv.notes">
+                {{ iv.notes!.length > 30 ? iv.notes!.substring(0, 30) + '...' : iv.notes }}
+              </span>
+              <span *ngIf="!iv.notes" class="text-muted text-xs fst-italic">—</span>
+            </td>
+            <td>
+              <span *ngIf="iv.feedback" class="text-success text-sm" title="{{ iv.feedback }}">
+                <i class="bi bi-chat-text me-1"></i>Provided
+              </span>
+              <span *ngIf="!iv.feedback" class="text-muted text-xs fst-italic">None</span>
+            </td>
+            <td class="text-end">
+              <div class="d-flex flex-wrap gap-1 justify-content-end">
+                <!-- Confirmed → Mark Completed -->
+                <button *ngIf="iv.status === InterviewStatus.CONFIRMED"
+                        class="btn btn-sm btn-success" (click)="markCompleted(iv.interviewId)">
+                  <i class="bi bi-check-lg me-1"></i>Complete
+                </button>
+                <!-- Completed → Add/Edit Feedback -->
+                <button *ngIf="iv.status === InterviewStatus.COMPLETED"
+                        class="btn btn-sm btn-outline-primary" (click)="addFeedback(iv.interviewId)">
+                  <i class="bi bi-chat-text me-1"></i>{{ iv.feedback ? 'Edit' : 'Add' }} Feedback
+                </button>
+                <!-- Non-terminal → Reschedule / Cancel -->
+                <ng-container *ngIf="iv.status !== InterviewStatus.COMPLETED && iv.status !== InterviewStatus.CANCELLED">
+                  <button class="btn btn-sm btn-outline-warning" (click)="openReschedule(iv.interviewId)">
+                    <i class="bi bi-arrow-repeat me-1"></i>Reschedule
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="cancelInterview(iv.interviewId)">
+                    <i class="bi bi-x-circle me-1"></i>Cancel
+                  </button>
+                </ng-container>
+              </div>
+
+              <!-- Inline Reschedule Form (same date+time picker as schedule — Issue 5) -->
+              <div *ngIf="rescheduleId === iv.interviewId" class="mt-2 p-2 border rounded bg-light text-start">
+                <div class="fw-600 mb-2 text-sm"><i class="bi bi-calendar-plus me-1"></i>Pick new date & time</div>
+                <div class="d-flex gap-2 mb-2">
+                  <input type="date" class="form-control form-control-sm" [(ngModel)]="rescheduleDate"
+                         [min]="todayMin" required>
+                  <input type="time" class="form-control form-control-sm" [(ngModel)]="rescheduleTime" required>
+                </div>
+                <div *ngIf="rescheduleError" class="text-danger text-xs mb-1">{{ rescheduleError }}</div>
+                <div class="d-flex gap-1">
+                  <button class="btn btn-sm btn-primary" (click)="submitReschedule()"
+                          [disabled]="!rescheduleDate || !rescheduleTime">
+                    <i class="bi bi-check me-1"></i>Confirm
+                  </button>
+                  <button class="btn btn-sm btn-outline-secondary" (click)="cancelReschedule()">Cancel</button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,276 @@
+<!-- Candidate Profile -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-person-lines-fill me-2 text-primary"></i>{{ profileExists ? 'Edit Profile' : 'Create Profile' }}
+    </h1>
+    <p class="page-subtitle">{{ profileExists ? 'Update your personal information' : 'Complete your profile to get started' }}</p>
+  </div>
+  <button *ngIf="profileExists" type="button" class="btn btn-outline-danger" (click)="deleteProfile()">
+    <i class="bi bi-trash me-1"></i>Delete Profile
+  </button>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status"></div>
+  <span class="loading-text">Loading profile...</span>
+</div>
+
+<!-- Alerts -->
+<div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+  <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+</div>
+<div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+  <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+  <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+</div>
+
+<div *ngIf="!isLoading" class="row g-4">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="fw-700 mb-0">
+          <i class="bi bi-person me-2 text-primary"></i>Personal Information
+        </h5>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+          <!-- Basic Information -->
+          <div class="mb-4">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Full Name *</label>
+                <input type="text" class="form-control" formControlName="fullName"
+                       [class.is-invalid]="profileForm.get('fullName')?.invalid && profileForm.get('fullName')?.touched">
+                <div *ngIf="profileForm.get('fullName')?.invalid && profileForm.get('fullName')?.touched" class="invalid-feedback">
+                  Full name is required
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email Address *</label>
+                <input type="email" class="form-control" formControlName="email">
+                <small class="text-muted">Email cannot be changed</small>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Mobile Number *</label>
+                <input type="text" class="form-control" formControlName="mobile"
+                       [class.is-invalid]="profileForm.get('mobile')?.invalid && profileForm.get('mobile')?.touched"
+                       placeholder="9876543210">
+                <div *ngIf="profileForm.get('mobile')?.invalid && profileForm.get('mobile')?.touched" class="invalid-feedback">
+                  Valid Indian 10-digit mobile number required
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Location</label>
+                <input type="text" class="form-control" formControlName="location" placeholder="e.g. Mumbai, Maharashtra">
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-12">
+                <label class="form-label">Bio</label>
+                <textarea class="form-control" formControlName="bio" rows="3"
+                          placeholder="Tell us about yourself and your career aspirations..."></textarea>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Experience (Years) *</label>
+                <input type="number" class="form-control" formControlName="experience" min="0"
+                       [class.is-invalid]="profileForm.get('experience')?.invalid && profileForm.get('experience')?.touched">
+                <div *ngIf="profileForm.get('experience')?.invalid && profileForm.get('experience')?.touched" class="invalid-feedback">
+                  Experience must be 0 or greater
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- Skills Section -->
+          <div class="mb-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-tools me-2 text-primary"></i>Skills</h6>
+            <div formArrayName="skills">
+              <div *ngFor="let skill of skills.controls; let i = index" class="row mb-2">
+                <div class="col-md-10">
+                  <input type="text" class="form-control" [formControlName]="i" placeholder="e.g. JavaScript, React, Node.js">
+                </div>
+                <div class="col-md-2">
+                  <button type="button" class="btn btn-outline-danger btn-sm" (click)="removeSkill(i)">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="addSkill()">
+              <i class="bi bi-plus-lg me-1"></i>Add Skill
+            </button>
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- Addresses Section -->
+          <div class="mb-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-geo-alt me-2 text-danger"></i>Addresses</h6>
+            <div formArrayName="addresses">
+              <div *ngFor="let address of addresses.controls; let i = index"
+                   [formGroupName]="i"
+                   class="card mb-3" style="background:#f8fafc;">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-600 mb-0">Address {{ i + 1 }}</h6>
+                    <button type="button" class="btn btn-outline-danger btn-sm" (click)="removeAddress(i)">
+                      <i class="bi bi-x-lg me-1"></i>Remove
+                    </button>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 mb-2">
+                      <label class="form-label">House Number *</label>
+                      <input type="text" class="form-control" formControlName="houseNo"
+                             [class.is-invalid]="address.get('houseNo')?.invalid && address.get('houseNo')?.touched">
+                      <div *ngIf="address.get('houseNo')?.invalid && address.get('houseNo')?.touched" class="invalid-feedback">
+                        House number is required
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                      <label class="form-label">Street *</label>
+                      <input type="text" class="form-control" formControlName="street"
+                             [class.is-invalid]="address.get('street')?.invalid && address.get('street')?.touched">
+                      <div *ngIf="address.get('street')?.invalid && address.get('street')?.touched" class="invalid-feedback">
+                        Street is required
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                      <label class="form-label">City *</label>
+                      <input type="text" class="form-control" formControlName="city"
+                             [class.is-invalid]="address.get('city')?.invalid && address.get('city')?.touched">
+                      <div *ngIf="address.get('city')?.invalid && address.get('city')?.touched" class="invalid-feedback">
+                        City is required
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                      <label class="form-label">State *</label>
+                      <input type="text" class="form-control" formControlName="state"
+                             [class.is-invalid]="address.get('state')?.invalid && address.get('state')?.touched">
+                      <div *ngIf="address.get('state')?.invalid && address.get('state')?.touched" class="invalid-feedback">
+                        State is required
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                      <label class="form-label">Pincode *</label>
+                      <input type="text" class="form-control" formControlName="pincode"
+                             [class.is-invalid]="address.get('pincode')?.invalid && address.get('pincode')?.touched"
+                             placeholder="400001">
+                      <div *ngIf="address.get('pincode')?.invalid && address.get('pincode')?.touched" class="invalid-feedback">
+                        Valid 6-digit Indian pincode required
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="addAddress()">
+              <i class="bi bi-plus-lg me-1"></i>Add Address
+            </button>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4 fw-600" [disabled]="profileForm.invalid || isSaving">
+              <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-2"></span>
+              {{ isSaving ? 'Saving...' : (profileExists ? 'Update Profile' : 'Create Profile') }}
+            </button>
+            <button type="button" class="btn btn-outline-secondary" (click)="profileForm.reset()">
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resume Section -->
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="fw-700 mb-0">
+          <i class="bi bi-file-earmark-text me-2 text-info"></i>Resume
+        </h5>
+      </div>
+      <div class="card-body">
+        <div *ngIf="resumeMessage" class="alert alert-info alert-dismissible fade show" role="alert">
+          {{ resumeMessage }}
+          <button type="button" class="btn-close" (click)="resumeMessage = ''"></button>
+        </div>
+
+        <!-- Current Resume Status -->
+        <div *ngIf="currentResumeName" class="mb-4 p-3 rounded-3" style="background:#d1fae5;">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            <span class="fw-700 text-success text-sm">Resume Uploaded</span>
+          </div>
+          <p class="mb-2 fw-500 text-sm" style="color:#065f46;">{{ currentResumeName }}</p>
+          <button type="button" class="btn btn-outline-primary btn-sm w-100" (click)="viewResume()">
+            <i class="bi bi-eye me-2"></i>View Resume
+          </button>
+        </div>
+
+        <div *ngIf="!currentResumeName" class="mb-4 p-3 rounded-3 text-center" style="background:#fef3c7;">
+          <i class="bi bi-exclamation-triangle text-warning d-block mb-2" style="font-size:1.5rem;"></i>
+          <span class="fw-600 text-sm" style="color:#92400e;">No resume uploaded yet</span>
+          <p class="text-xs mt-1 mb-0" style="color:#92400e;">Upload your resume to apply for jobs faster</p>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="mb-3">
+          <label class="form-label fw-600">
+            {{ currentResumeName ? 'Replace Resume' : 'Upload Resume' }}
+          </label>
+          <div class="upload-area p-3 rounded-3 text-center" style="border:2px dashed #cbd5e1;background:#f8fafc;cursor:pointer;" (click)="fileInput.click()">
+            <i class="bi bi-cloud-arrow-up d-block mb-2" style="font-size:2rem;color:#94a3b8;"></i>
+            <span class="text-sm text-muted">Click to select PDF file</span>
+            <input type="file" class="d-none" (change)="onFileSelected($event)"
+                   accept=".pdf,application/pdf" #fileInput>
+          </div>
+          <small class="text-muted d-block mt-1">
+            <i class="bi bi-info-circle me-1"></i>PDF only, max 5MB
+          </small>
+        </div>
+
+        <div *ngIf="selectedResumeFile" class="mb-3">
+          <div class="p-2 rounded-3 d-flex align-items-center gap-2 mb-2" style="background:#ede9fe;">
+            <i class="bi bi-file-pdf-fill text-danger"></i>
+            <span class="fw-600 text-sm text-truncate">{{ selectedResumeFile.name }}</span>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="button" class="btn btn-primary btn-sm" (click)="uploadResume()" [disabled]="isUploadingResume">
+              <span *ngIf="isUploadingResume" class="spinner-border spinner-border-sm me-2"></span>
+              <i *ngIf="!isUploadingResume" class="bi bi-cloud-upload me-1"></i>
+              {{ isUploadingResume ? 'Uploading...' : 'Upload Resume' }}
+            </button>
+            <button type="button" class="btn btn-outline-info btn-sm" (click)="parseResume()" [disabled]="isParsingResume">
+              <span *ngIf="isParsingResume" class="spinner-border spinner-border-sm me-2"></span>
+              <i *ngIf="!isParsingResume" class="bi bi-magic me-1"></i>
+              {{ isParsingResume ? 'Parsing...' : 'Auto-fill from Resume' }}
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="parsedResumeData" class="alert alert-success">
+          <h6 class="fw-700"><i class="bi bi-check-circle-fill me-2"></i>Resume Parsed!</h6>
+          <div class="text-sm">
+            <p class="mb-1"><strong>Name:</strong> {{ parsedResumeData.fullName }}</p>
+            <p class="mb-1"><strong>Email:</strong> {{ parsedResumeData.email }}</p>
+            <p class="mb-1"><strong>Phone:</strong> {{ parsedResumeData.phone }}</p>
+            <p class="mb-0"><strong>Skills:</strong> {{ parsedResumeData.skills.join(', ') }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

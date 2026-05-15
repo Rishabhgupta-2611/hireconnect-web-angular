@@ -1,0 +1,169 @@
+// Register page styles — mirrors login.scss design system exactly
+
+:host {
+  display: block;
+}
+
+// ── Auth page background — identical to login ───────────────
+.auth-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1e293b 0%, #312e81 60%, #4f46e5 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+// ── Card wrapper — same max-width as login ──────────────────
+.auth-card-wrapper {
+  width: 100%;
+  max-width: 440px;   // matches login exactly
+}
+
+// ── Brand header — identical to login ──────────────────────
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  margin-bottom: 1.75rem;
+
+  .auth-brand-icon {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, #818cf8, #4f46e5);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 16px rgba(79, 70, 229, .5);
+  }
+
+  .auth-brand-name {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -.4px;
+    margin: 0;
+    span { color: #a5b4fc; }
+  }
+}
+
+// ── Auth card — identical to login ─────────────────────────
+.auth-card {
+  border-radius: 1rem !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .35) !important;
+  border: 1px solid rgba(255, 255, 255, .08);
+  background: #fff;
+
+  .card-body { padding: 2.25rem 2.5rem; }
+}
+
+// ── Typography — identical to login ────────────────────────
+.auth-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: .3rem;
+  text-align: center;
+}
+
+.auth-subtitle {
+  color: #64748b;
+  font-size: .9rem;
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+// ── Input group icon — identical to login ──────────────────
+.input-group-text {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #94a3b8;
+  font-size: .95rem;
+}
+
+// ── Role selector — styled to match auth card aesthetic ────
+.role-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+}
+
+.role-option {
+  position: relative;
+  border: 2px solid #e2e8f0;
+  border-radius: .75rem;
+  padding: 1rem .75rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all .2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+  user-select: none;
+  background: #f8fafc;
+
+  // Hide native radio — controlled by .selected class
+  input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  i {
+    font-size: 1.75rem;
+    color: #94a3b8;
+    transition: color .2s;
+  }
+
+  .role-label {
+    font-weight: 700;
+    font-size: .9rem;
+    color: #1e293b;
+  }
+
+  .role-desc {
+    font-size: .75rem;
+    color: #64748b;
+  }
+
+  &:hover {
+    border-color: #a5b4fc;
+    background: #f5f3ff;
+  }
+
+  // Selected state uses primary colour from design system
+  &.selected {
+    border-color: #4f46e5;
+    background: #ede9fe;
+
+    i { color: #4f46e5; }
+    .role-label { color: #4f46e5; }
+  }
+}
+
+// ── Bottom link — identical to login ───────────────────────
+.auth-link-text {
+  text-align: center;
+  margin-top: 1.5rem;
+  color: #64748b;
+  font-size: .9rem;
+  margin-bottom: 0;
+
+  a {
+    color: #4f46e5;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+// ── Responsive — identical breakpoints as login ─────────────
+@media (max-width: 480px) {
+  .auth-card .card-body { padding: 1.5rem; }
+  .role-selector { grid-template-columns: 1fr; }
+}
