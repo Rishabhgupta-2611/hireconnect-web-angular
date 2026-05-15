@@ -1,0 +1,17 @@
+<!-- Candidate Layout -->
+<app-navbar (menuToggle)="toggleSidebar()"></app-navbar>
+
+<div class="hc-layout">
+  <!-- Sidebar overlay for mobile -->
+  <div class="sidebar-overlay" [class.active]="sidebarOpen" (click)="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <app-candidate-sidebar [ngClass]="{'sidebar-open': sidebarOpen}"></app-candidate-sidebar>
+
+  <!-- Main content -->
+  <main class="hc-content" id="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<app-footer></app-footer>

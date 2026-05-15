@@ -1,0 +1,55 @@
+<!-- <div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+    <h3 class="fw-bold mb-0">My Profile</h3>
+    <p class="text-muted">Manage your personal information and resume</p>
+  </div>
+  <div class="card-body">
+    
+    <div *ngIf="isLoading" class="text-center py-4">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+    <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+
+    <form *ngIf="!isLoading" [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Full Name</label>
+          <input type="text" class="form-control" formControlName="fullName">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Email Address (Cannot change)</label>
+          <input type="email" class="form-control" formControlName="email">
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Mobile Number</label>
+          <input type="text" class="form-control" formControlName="mobile">
+          <div *ngIf="profileForm.get('mobile')?.invalid && profileForm.get('mobile')?.touched" class="text-danger small mt-1">
+            Valid Indian 10-digit mobile number required.
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Location</label>
+          <input type="text" class="form-control" formControlName="location" placeholder="e.g. New York, NY">
+        </div>
+        <div class="col-md-6 mt-3 mt-md-0">
+          <label class="form-label fw-semibold">Experience (Years)</label>
+          <input type="number" class="form-control" formControlName="experience" min="0">
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Bio</label>
+        <textarea class="form-control" formControlName="bio" rows="4" placeholder="Tell us about yourself..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary px-4 fw-bold" [disabled]="profileForm.invalid || isSaving">
+        {{ isSaving ? 'Saving...' : 'Save Profile' }}
+      </button>
+    </form>
+  </div>
+</div> -->

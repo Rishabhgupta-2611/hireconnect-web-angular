@@ -1,0 +1,165 @@
+<!-- Admin Applications -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-file-earmark-text-fill me-2 text-primary"></i>All Applications
+    </h1>
+    <p class="page-subtitle">Platform-wide application management</p>
+  </div>
+</div>
+
+<!-- Status Summary Cards -->
+<div class="row g-4 mb-4">
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card stat-card-bordered border-primary h-100">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#1e293b;">{{ totalCount }}</div>
+        <div class="stat-label text-muted">Total</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card h-100" style="background:#dbeafe;">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#1d4ed8;">{{ appliedCount }}</div>
+        <div class="text-xs fw-600 mt-1" style="color:#1d4ed8;text-transform:uppercase;">Applied</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card h-100" style="background:#fef3c7;">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#92400e;">{{ shortlistedCount }}</div>
+        <div class="text-xs fw-600 mt-1" style="color:#92400e;text-transform:uppercase;">Shortlisted</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card h-100" style="background:#ede9fe;">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#5b21b6;">{{ interviewCount }}</div>
+        <div class="text-xs fw-600 mt-1" style="color:#5b21b6;text-transform:uppercase;">Interview</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card h-100" style="background:#d1fae5;">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#065f46;">{{ offeredCount }}</div>
+        <div class="text-xs fw-600 mt-1" style="color:#065f46;text-transform:uppercase;">Offered</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card h-100" style="background:#fee2e2;">
+      <div class="card-body p-3 text-center">
+        <div class="fw-800 fs-4" style="color:#991b1b;">{{ rejectedCount }}</div>
+        <div class="text-xs fw-600 mt-1" style="color:#991b1b;text-transform:uppercase;">Rejected</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Status</label>
+        <select class="form-select" [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()">
+          <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Job ID</label>
+        <div class="input-group">
+          <input type="number" class="form-control" [(ngModel)]="filterJobId" placeholder="Enter Job ID">
+          <button class="btn btn-outline-primary" (click)="onFilterChange()">Go</button>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Filter by Candidate</label>
+        <select class="form-select" [(ngModel)]="filterCandidateId" (ngModelChange)="onFilterChange()">
+          <option value="">All Candidates</option>
+          <option *ngFor="let c of userDisplay.candidateOptions" [value]="c.userId">{{ c.label }}</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-outline-secondary w-100" (click)="clearFilters()">
+          <i class="bi bi-x-lg me-1"></i>Clear
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status"></div>
+  <span class="loading-text">Loading applications...</span>
+</div>
+
+<!-- Error -->
+<div *ngIf="errorMessage" class="alert alert-danger">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+</div>
+
+<!-- Empty State -->
+<div *ngIf="!isLoading && applications.length === 0" class="card">
+  <div class="card-body empty-state">
+    <i class="bi bi-inbox empty-icon"></i>
+    <h5>No applications found</h5>
+    <p>No applications match your current filter criteria.</p>
+  </div>
+</div>
+
+<!-- Table -->
+<div *ngIf="!isLoading && applications.length > 0" class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-700" style="color:#1e293b;">
+      <i class="bi bi-table me-2 text-primary"></i>
+      {{ applications.length }} Application{{ applications.length !== 1 ? 's' : '' }}
+    </span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Job ID</th>
+            <th>Applied On</th>
+            <th>Status</th>
+            <th>Resume</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let app of applications">
+            <td>
+              <span class="fw-600" [title]="userDisplay.getCandidateLabel(app.candidateId)">{{ userDisplay.getCandidateLabel(app.candidateId) }}</span>
+            </td>
+            <td>
+              <a [routerLink]="['/admin/jobs']" class="text-decoration-none fw-600">{{ app.jobId }}</a>
+            </td>
+            <td>
+              <span class="fw-500">{{ app.appliedAt | date:'mediumDate' }}</span>
+            </td>
+            <td>
+              <span class="badge {{ getStatusClass(app.status) }}">
+                <i class="bi bi-circle-fill me-1" style="font-size:.45rem;"></i>
+                {{ app.status }}
+              </span>
+            </td>
+            <td>
+              <button *ngIf="app.resumeUrl" type="button" class="btn btn-sm btn-outline-info"
+                      (click)="viewResume(app.resumeUrl)">
+                <i class="bi bi-eye-fill me-1"></i>View
+              </button>
+              <span *ngIf="!app.resumeUrl" class="text-muted text-xs fst-italic">None</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

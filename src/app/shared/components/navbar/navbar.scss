@@ -1,0 +1,7 @@
+// Navbar bell hover effect
+.nav-bell {
+  transition: transform 0.2s ease;
+  &:hover {
+    transform: scale(1.15);
+  }
+}

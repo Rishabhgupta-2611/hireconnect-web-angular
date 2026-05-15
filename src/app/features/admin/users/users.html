@@ -1,0 +1,125 @@
+<!-- Admin Users -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-people-fill me-2 text-primary"></i>User Management
+    </h1>
+    <p class="page-subtitle">View and moderate platform accounts</p>
+  </div>
+  <div class="d-flex gap-2">
+    <div class="input-group" style="max-width:240px;">
+      <span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input type="text" class="form-control" placeholder="Search users..."
+             [(ngModel)]="searchText" (input)="filterUsers()">
+    </div>
+    <button class="btn btn-outline-secondary" (click)="loadUsers()">
+      <i class="bi bi-arrow-clockwise"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Alerts -->
+<div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show mb-4">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+  <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+</div>
+<div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show mb-4">
+  <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+  <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status"></div>
+  <span class="loading-text">Loading users...</span>
+</div>
+
+<!-- Empty State -->
+<div *ngIf="!isLoading && filteredUsers.length === 0" class="card">
+  <div class="card-body empty-state">
+    <i class="bi bi-people empty-icon"></i>
+    <h5>No users found</h5>
+    <p>Try adjusting your search term.</p>
+  </div>
+</div>
+
+<!-- Table -->
+<div *ngIf="!isLoading && filteredUsers.length > 0" class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-700" style="color:#1e293b;">
+      <i class="bi bi-table me-2 text-primary"></i>{{ filteredUsers.length }} User{{ filteredUsers.length !== 1 ? 's' : '' }}
+    </span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Joined On</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of filteredUsers">
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <div class="avatar-circle flex-shrink-0"
+                     [style.background]="user.role === 'CANDIDATE' ? '#ede9fe' : '#dbeafe'"
+                     [style.color]="user.role === 'CANDIDATE' ? '#4f46e5' : '#1d4ed8'"
+                     style="font-size:.85rem;width:38px;height:38px;">
+                  {{ user.email.charAt(0).toUpperCase() }}
+                </div>
+                <div>
+                  <div class="fw-600" style="color:#1e293b;">{{ user.email }}</div>
+                  <div class="text-xs text-muted">{{ user.mobileNumber || 'No phone' }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge"
+                    [class.badge-applied]="user.role === 'CANDIDATE'"
+                    [class.badge-online]="user.role === 'RECRUITER'"
+                    [class.badge-closed]="user.role === 'ADMIN'">
+                <i class="bi" [class.bi-person-fill]="user.role === 'CANDIDATE'"
+                              [class.bi-building-fill]="user.role === 'RECRUITER'"
+                              [class.bi-shield-fill]="user.role === 'ADMIN'"
+                              class="me-1"></i>
+                {{ user.role }}
+              </span>
+            </td>
+            <td>
+              <span class="fw-500">{{ user.createdAt | date:'mediumDate' }}</span>
+            </td>
+            <td>
+              <span class="badge"
+                    [class.badge-active]="user.active"
+                    [class.badge-rejected]="!user.active">
+                <i class="bi bi-circle-fill me-1" style="font-size:.45rem;"></i>
+                {{ user.active ? 'ACTIVE' : 'SUSPENDED' }}
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="d-flex gap-2 justify-content-end">
+                <button class="btn btn-sm fw-600"
+                        [class.btn-outline-danger]="user.active"
+                        [class.btn-outline-success]="!user.active"
+                        (click)="toggleStatus(user)">
+                  <i class="bi" [class.bi-slash-circle]="user.active" [class.bi-check-circle]="!user.active"></i>
+                  {{ user.active ? 'Suspend' : 'Activate' }}
+                </button>
+                <a [routerLink]="['/admin/profile-detail', user.role.toLowerCase(), user.userId]"
+                   class="btn btn-sm btn-outline-primary"
+                   *ngIf="user.role === 'CANDIDATE' || user.role === 'RECRUITER'">
+                  <i class="bi bi-person-lines-fill me-1"></i>Profile
+                </a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

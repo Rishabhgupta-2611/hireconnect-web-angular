@@ -1,0 +1,237 @@
+<!-- Recruiter Analytics -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-graph-up-arrow me-2 text-primary"></i>Analytics &amp; Reporting
+    </h1>
+    <p class="page-subtitle">Deep dive into your hiring performance</p>
+  </div>
+  <button class="btn btn-outline-primary" (click)="toggleFilters()">
+    <i class="bi bi-funnel me-1"></i>{{ showFilters ? 'Hide' : 'Show' }} Filters
+  </button>
+</div>
+
+<!-- Date Filters -->
+<div *ngIf="showFilters" class="card mb-4">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">From Date</label>
+        <input type="date" class="form-control"
+               [value]="dateFilter.from" (change)="onFromDateChange($event)">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">To Date</label>
+        <input type="date" class="form-control"
+               [value]="dateFilter.to" (change)="onToDateChange($event)">
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-primary flex-grow-1" (click)="applyFilters()">
+          <i class="bi bi-funnel me-1"></i>Apply
+        </button>
+        <button class="btn btn-outline-secondary" (click)="clearFilters()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container card">
+  <div class="spinner-border text-primary" role="status"></div>
+  <span class="loading-text">Loading analytics data...</span>
+</div>
+
+<!-- Error -->
+<div *ngIf="errorMessage" class="alert alert-danger">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+</div>
+
+<div *ngIf="!isLoading && summary">
+
+  <!-- Key Metrics -->
+  <div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stat-card-bordered border-primary h-100">
+        <div class="card-body p-4 text-center">
+          <div class="avatar-circle mx-auto mb-3"
+               style="background:#ede9fe;color:#4f46e5;width:48px;height:48px;font-size:1.3rem;">
+            <i class="bi bi-briefcase-fill"></i>
+          </div>
+          <div class="stat-label text-muted">Total Jobs</div>
+          <div class="fw-800" style="font-size:2.2rem;color:#1e293b;">{{ summary.totalJobs }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stat-card-bordered border-info h-100">
+        <div class="card-body p-4 text-center">
+          <div class="avatar-circle mx-auto mb-3"
+               style="background:#e0f2fe;color:#0284c7;width:48px;height:48px;font-size:1.3rem;">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div class="stat-label text-muted">Total Applications</div>
+          <div class="fw-800" style="font-size:2.2rem;color:#1e293b;">{{ summary.totalApplications }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stat-card-bordered border-success h-100">
+        <div class="card-body p-4 text-center">
+          <div class="avatar-circle mx-auto mb-3"
+               style="background:#d1fae5;color:#059669;width:48px;height:48px;font-size:1.3rem;">
+            <i class="bi bi-clock-history"></i>
+          </div>
+          <div class="stat-label text-muted">Avg Time to Hire (Days)</div>
+          <div class="fw-800" style="font-size:2.2rem;color:#1e293b;">{{ summary.avgTimeToHireDays || 0 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stat-card-bordered border-warning h-100">
+        <div class="card-body p-4 text-center">
+          <div class="avatar-circle mx-auto mb-3"
+               style="background:#fef3c7;color:#d97706;width:48px;height:48px;font-size:1.3rem;">
+            <i class="bi bi-percent"></i>
+          </div>
+          <div class="stat-label text-muted">View-to-Apply Ratio</div>
+          <div class="fw-800" style="font-size:2.2rem;color:#1e293b;">{{ summary.viewToApplyRatio || 0 }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Pipeline -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="fw-700 mb-0">
+        <i class="bi bi-funnel-fill me-2 text-primary"></i>Application Pipeline
+      </h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="pipeline-stat text-center p-3 rounded" style="background:#dbeafe;">
+            <div class="fw-800 fs-4" style="color:#1d4ed8;">{{ summary.appliedCount }}</div>
+            <div class="text-xs fw-600 mt-1" style="color:#1d4ed8;text-transform:uppercase;">Applied</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="pipeline-stat text-center p-3 rounded" style="background:#fef3c7;">
+            <div class="fw-800 fs-4" style="color:#92400e;">{{ summary.shortlistedCount }}</div>
+            <div class="text-xs fw-600 mt-1" style="color:#92400e;text-transform:uppercase;">Shortlisted</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="pipeline-stat text-center p-3 rounded" style="background:#ede9fe;">
+            <div class="fw-800 fs-4" style="color:#5b21b6;">{{ summary.interviewScheduledCount }}</div>
+            <div class="text-xs fw-600 mt-1" style="color:#5b21b6;text-transform:uppercase;">Interviews</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="pipeline-stat text-center p-3 rounded" style="background:#d1fae5;">
+            <div class="fw-800 fs-4" style="color:#065f46;">{{ summary.offeredCount }}</div>
+            <div class="text-xs fw-600 mt-1" style="color:#065f46;text-transform:uppercase;">Offered</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="pipeline-stat text-center p-3 rounded" style="background:#fee2e2;">
+            <div class="fw-800 fs-4" style="color:#991b1b;">{{ summary.rejectedCount }}</div>
+            <div class="text-xs fw-600 mt-1" style="color:#991b1b;text-transform:uppercase;">Rejected</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="pipeline-stat text-center p-3 rounded" style="background:#f1f5f9;">
+            <div class="fw-800 fs-4" style="color:#475569;">{{ summary.withdrawnCount }}</div>
+            <div class="text-xs fw-600 mt-1" style="color:#475569;text-transform:uppercase;">Withdrawn</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Categories -->
+  <div *ngIf="topCategoriesEntries.length > 0" class="card mb-4">
+    <div class="card-header">
+      <h5 class="fw-700 mb-0">
+        <i class="bi bi-tags-fill me-2 text-warning"></i>Top Job Categories
+      </h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Category</th>
+              <th class="text-end">Jobs Posted</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let entry of topCategoriesEntries; let i = index">
+              <td class="text-muted fw-600">{{ i + 1 }}</td>
+              <td class="fw-600">{{ entry[0] }}</td>
+              <td class="text-end">
+                <span class="badge badge-open px-3">{{ entry[1] }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-Job Analytics Table -->
+  <div *ngIf="jobAnalytics.length > 0" class="card">
+    <div class="card-header">
+      <h5 class="fw-700 mb-0">
+        <i class="bi bi-table me-2 text-info"></i>Per-Job Analytics
+      </h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Job Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th class="text-end">Views</th>
+              <th class="text-end">Apps</th>
+              <th class="text-end">Shortlisted</th>
+              <th class="text-end">Offered</th>
+              <th class="text-end">Rejected</th>
+              <th class="text-end">Avg TTH</th>
+              <th class="text-end">V/A Ratio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let job of jobAnalytics">
+              <td class="fw-600" style="color:#1e293b;">{{ job.title }}</td>
+              <td>
+                <span class="badge bg-light text-dark border">{{ job.category }}</span>
+              </td>
+              <td>
+                <span class="badge"
+                      [class.badge-open]="job.status === 'OPEN'"
+                      [class.badge-paused]="job.status === 'PAUSED'"
+                      [class.badge-closed]="job.status === 'CLOSED'">
+                  {{ job.status }}
+                </span>
+              </td>
+              <td class="text-end fw-500">{{ job.viewCount }}</td>
+              <td class="text-end fw-500">{{ job.totalApplications }}</td>
+              <td class="text-end fw-500">{{ job.shortlistedCount }}</td>
+              <td class="text-end fw-500 text-success">{{ job.offeredCount }}</td>
+              <td class="text-end fw-500 text-danger">{{ job.rejectedCount }}</td>
+              <td class="text-end text-muted">{{ job.avgTimeToHireDays || '—' }}</td>
+              <td class="text-end text-muted">{{ job.viewToApplyRatio || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
